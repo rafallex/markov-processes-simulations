@@ -76,3 +76,7 @@ We modelled the classical secretary problem (also called the best-choice or marr
 The exhaustive search over stopping thresholds recovers the textbook asymptotics — the optimal threshold tracks ⌊n/e⌋ and the win probability approaches 1/e ≈ 0.368. For n = 100 the optimal threshold is t\* = 37 (against ⌊100/e⌋ = 36) with p_W = 0.371; for n = 50 it is t\* = 18 with p_W = 0.374.
 
 The project builds on Cory Simon's paper *The Best Choice Problem: calculating the optimal stopping rule using Markov chain theory* (Oregon State University), which the report cites as its main source.
+
+## License
+
+The notebooks in `notebooks/` and their figures are released under the [MIT License](LICENSE). The group project in `project/` (the report, `Simulation.ipynb` and `exec_nb.py`) and `figures/secretary_three_way_validation.png` were written together with Anton Björk and Samuel Jonsson and are not covered by that license.
