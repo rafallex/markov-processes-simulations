@@ -1,5 +1,7 @@
 # Lean formalization of the secretary problem report
 
+[![Lean proofs](https://github.com/rafallex/markov-processes-simulations/actions/workflows/lean.yml/badge.svg)](https://github.com/rafallex/markov-processes-simulations/actions/workflows/lean.yml)
+
 This folder is a [Lean 4](https://lean-lang.org/) and [Mathlib](https://github.com/leanprover-community/mathlib4) proof of the results in [`project/Secretary_Problem_Report.pdf`](../project/Secretary_Problem_Report.pdf) (Anton Björk, Samuel Jonsson and Rafael Proença). It covers:
 
 - the transition probabilities, derived by counting permutations;
