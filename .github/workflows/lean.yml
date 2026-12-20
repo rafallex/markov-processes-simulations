@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Builds lean/ with the prebuilt Mathlib cache, then fails if any theorem in the
-      # Secretary namespace depends on an axiom other than propext, Classical.choice and
+      # Builds lean/ with the prebuilt Mathlib cache, then fails if any declaration in the
+      # SecretaryProblem library depends on an axiom other than propext, Classical.choice and
       # Quot.sound, which catches sorry, native_decide and added axioms.
       - uses: leanprover/lean-action@v1
         with:
@@ -27,4 +27,3 @@ jobs:
           test: false
           lint: false
           axiom-audit: true
-          axiom-audit-root: Secretary
