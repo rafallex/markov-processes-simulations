@@ -4,6 +4,14 @@ Simulations and write-ups from **1MS012 Markov Processes** (period 3, spring 202
 
 Each notebook takes a result from the course — mixing time, Pólya recurrence, stationary distributions, the secretary problem — and checks it the way I find most convincing: simulate it, then put the empirical numbers next to the theory and see how close they land. The code is a mix of Python ports of the course's MATLAB examples and independent experiments I wrote while working through the material.
 
+## The Secretary Problem
+
+Uppsala University group report by Anton Björk, Samuel Jonsson, and Rafael Proença.
+
+We used a Markov chain to work out when to stop in a sequence of randomly ordered candidates. With 100 candidates, the best strategy is to observe the first 37, then select the next candidate who beats everyone seen so far. That gives a 37.1% chance of selecting the best overall.
+
+[Read the report (PDF)](project/Secretary_Problem_Report.pdf) · [Open the simulation notebook](project/Simulation.ipynb)
+
 ## What's in here
 
 ```
@@ -62,7 +70,7 @@ python exec_nb.py   # executes Simulation.ipynb and prints the per-cell executio
 
 ## Project: the secretary problem as a finite Markov chain
 
-Group project with Anton Björk and Samuel Jonsson. **Report: [`project/Secretary_Problem_Report.pdf`](project/Secretary_Problem_Report.pdf)** — derives the transition matrix under a threshold stopping rule, proves the optimal threshold by backward induction (following Dynkin's argument), and computes the success curve numerically.
+The report derives the transition matrix under a threshold stopping rule, proves the optimal threshold by backward induction (following Dynkin's argument), and computes the success curve numerically.
 
 We modelled the classical secretary problem (also called the best-choice or marriage problem) as a finite Markov chain with two absorbing states — "hired the best" and "didn't" — following Cory Simon's formulation, and reproduced his results in code. `Simulation.ipynb` computes the win probability p_W(t\*) three independent ways and shows they agree:
 
@@ -71,9 +79,9 @@ We modelled the classical secretary problem (also called the best-choice or marr
 3. **Direct simulation**: generate random permutations and apply the stopping rule.
 
 ![Secretary problem: three-way validation](figures/secretary_three_way_validation.png)
-*Win probability versus observation-phase length for n = 10, 20, 50, 100. The exact matrix-power curve, the Markov-chain simulation, and the direct permutation simulation all agree; the optimum tracks n/e (dashed) and the peak approaches 1/e ≈ 0.368 (dotted).*
+*Win probability versus observation-phase length for n = 10, 20, 50, 100. Both simulations closely follow the exact curve. The dashed line marks n/e and the dotted line marks 1/e.*
 
-The exhaustive search over stopping thresholds recovers the textbook asymptotics — the optimal threshold tracks ⌊n/e⌋ and the win probability approaches 1/e ≈ 0.368. For n = 100 the optimal threshold is t\* = 37 (against ⌊100/e⌋ = 36) with p_W = 0.371; for n = 50 it is t\* = 18 with p_W = 0.374.
+The exhaustive search over stopping thresholds gives t\* = 18 and p_W ≈ 0.374 for n = 50, and t\* = 37 and p_W ≈ 0.371 for n = 100. As n grows, both the optimal fraction of candidates to observe and the maximum success probability approach 1/e ≈ 0.368.
 
 The project builds on Cory Simon's paper *The Best Choice Problem: calculating the optimal stopping rule using Markov chain theory* (Oregon State University), which the report cites as its main source.
 
