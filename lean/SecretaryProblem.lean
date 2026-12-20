@@ -4,3 +4,4 @@ import SecretaryProblem.Chain
 import SecretaryProblem.Permutations
 import SecretaryProblem.Stopping
 import SecretaryProblem.Asymptotic
+import SecretaryProblem.Odds

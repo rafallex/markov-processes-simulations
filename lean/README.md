@@ -98,6 +98,20 @@ The 1/e ≈ 37% in Remark 3.2 is the fraction t\*/n of items to observe. The rep
 | The absorbing win state W: after any number of steps W stays in W, and L never reaches W | `pow_absorbing` |
 | The threshold t\* maximizes the curve in Figure 1 | `win_after_steps_le_tstar`, `winProb_le_tstar` |
 
+## Beyond the report: Bruss's odds theorem ([`Odds.lean`](SecretaryProblem/Odds.lean))
+
+Bruss's odds theorem (2000) generalizes the secretary problem. There are n independent events, event k happens with probability p_k, and the goal is to stop on the last one that happens. Sum the odds r_k = p_k/(1 − p_k) from the end, and stop at the first event from the last index s\* where that sum reaches 1. The secretary problem is the case p_k = 1/k (item k is the best so far).
+
+The file proves the theorem for threshold rules, in the product model on outcomes `Fin n → Bool`. It assumes 0 ≤ p_k ≤ 1, with p_k < 1 except for the first event, which may be certain, as in the secretary problem. Optimality over all stopping rules is not proved yet.
+
+| Result | Lean theorem |
+| --- | --- |
+| The outcome probabilities sum to 1 | `sum_weight` |
+| Stopping at the first event from index s wins with probability P(exactly one event from s on) = Σ_k p_k Π_{j≠k} (1 − p_j) | `prob_winThreshold` |
+| Odds form: that probability is (Π (1 − p_j))(Σ r_j) | `W_eq_Q_mul_R` |
+| Moving the threshold from s to s + 1 changes it by p_s · Π_{j>s}(1 − p_j) · (1 − Σ_{j>s} r_j) | `W_sub_W_succ` |
+| **Odds theorem**: no threshold beats the odds threshold s\* | `W_le_W_oddsThreshold`, `prob_winThreshold_le_oddsThreshold` |
+
 ## Notes on the proofs in the report
 
 - **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
@@ -116,6 +130,7 @@ The 1/e ≈ 37% in Remark 3.2 is the fraction t\*/n of items to observe. The rep
 | `Permutations.lean` | uniform rankings, Eq (1)–(4), the Markov property |
 | `Stopping.lean` | optimality over all rules that see the relative ranks |
 | `Asymptotic.lean` | the logarithm bounds, the limits and n = 100 |
+| `Odds.lean` | Bruss's odds theorem for threshold rules |
 
 ## License
 
