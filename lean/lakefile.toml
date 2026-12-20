@@ -1,0 +1,21 @@
+name = "SecretaryProblem"
+version = "0.1.0"
+keywords = ["math"]
+license = "MIT"
+defaultTargets = ["SecretaryProblem"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+# These files are MIT-licensed, so skip Mathlib's check for its Apache-2.0 header.
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.38.0-rc2"
+
+[[lean_lib]]
+name = "SecretaryProblem"

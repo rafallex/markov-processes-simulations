@@ -1,0 +1,120 @@
+# Lean formalization of the secretary problem report
+
+This folder is a [Lean 4](https://lean-lang.org/) and [Mathlib](https://github.com/leanprover-community/mathlib4) proof of the results in [`project/Secretary_Problem_Report.pdf`](../project/Secretary_Problem_Report.pdf) (Anton Björk, Samuel Jonsson and Rafael Proença). It covers:
+
+- the transition probabilities, derived by counting permutations;
+- the Markov property;
+- the transition matrix and its n = 5 example;
+- Theorem 3.1;
+- the Chapman–Kolmogorov computation in Section 4;
+- the limit in Remark 3.2;
+- the n = 100 case in Figure 1.
+
+It also proves a stronger form of Theorem 3.1: the threshold rule is optimal among all stopping rules that decide from the relative ranks seen so far, not only among those that decide from the current state of the chain.
+
+Nothing is assumed. The library has no `sorry`, and every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Building
+
+Install [elan](https://github.com/leanprover/elan), then run this from this folder:
+
+```
+lake exe cache get
+lake build
+```
+
+`lake exe cache get` downloads the compiled Mathlib, so the build only compiles the files in this folder. The toolchain is pinned in `lean-toolchain` (Lean `v4.38.0-rc2`), and Mathlib is pinned to the same tag.
+
+## Notation
+
+| Report | Lean |
+| --- | --- |
+| ranking X, uniform over permutations | `σ : Equiv.Perm (Fin n)`; position `k` is time `k + 1`, and rank `0` is the best |
+| item t is a candidate | `IsCand σ (t - 1)` |
+| X_t = 1 | `IsBest σ (t - 1)` |
+| next candidate after t is t′ (for t < t′) | `NextCand σ (t - 1) (t' - 1)` |
+| f(t) = t/n | `f n t` |
+| p_{t,t′} = t/(t′(t′−1)) | `p t t'` |
+| 1/t + … + 1/(n−1) | `H n t` |
+| v(t) = max(f(t), g(t)) | `v n t`, `g n t` |
+| t\* | `tstar n` |
+| transition matrix P with threshold s | `P n s`, on the states `Fin n ⊕ Bool` (`W` = win, `L` = lose) |
+| P(B \| A) | `condProb n A B` |
+
+## Where each result is proved
+
+### Section 2: the model ([`Permutations.lean`](SecretaryProblem/Permutations.lean), [`Basic.lean`](SecretaryProblem/Basic.lean), [`Chain.lean`](SecretaryProblem/Chain.lean))
+
+| Report | Lean theorem |
+| --- | --- |
+| P(X_t = 1) = 1/n | `prob_isBest` |
+| P(item t is a candidate) = 1/t | `prob_isCand` |
+| Eq (1): P(X_t = 1 \| candidate at t) = t/n | `condProb_isBest` |
+| Eq (2)–(3): next candidate at t′ with probability t/(t′(t′−1)) | `condProb_nextCand` |
+| Rejected the best item: p_{t,L} = t/n | `condProb_noCandAfter` |
+| The Markov property: conditioning on the history T₀, …, Tᵢ changes nothing | `markov_property`, `markov_property_noCandAfter`, `markov_property_isBest` |
+| The same, conditioning on anything about the relative order of the first t items, which is all that is seen by time t (for the step to W, the condition must make item t a candidate) | `markov_property_local`, `markov_property_local_noCandAfter`, `markov_property_local_isBest` |
+| Absorbing states: p_{W,W} = p_{L,L} = 1 | `P_absorbing` |
+| Eq (4): the four formula cases out of a candidate state (next candidate or L while observing, W or L when selecting) are the conditional probabilities above; the 0 and 1 entries hold by the definition of P | `P_eq_condProb_cand`, `P_eq_condProb_obs_L`, `P_eq_condProb_sel_W`, `P_eq_condProb_sel_L` |
+| Rows of P sum to 1 | `row_sum_observation`, `P_row_sum` |
+| The n = 5, t\* = 2 matrix | `P_example` |
+
+The counting goes through one bijection, `peel`. A ranking of m + 1 items is the same as two pieces of data: the rank of the last item, and the relative order of the first m items. Every probability above follows from it by induction on n.
+
+### Section 3: the optimal strategy ([`Optimal.lean`](SecretaryProblem/Optimal.lean), [`Stopping.lean`](SecretaryProblem/Stopping.lean))
+
+| Report | Lean theorem |
+| --- | --- |
+| t\* + 1 is the smallest t with 1/t + … + 1/(n−1) ≤ 1 | `tstar_spec`, `H_le_one_iff` |
+| **Theorem 3.1**: v(t) = f(t) exactly when t > t\*, and f(t) < v(t) for t ≤ t\* | `optimal_strategy` |
+| Backward induction, selection phase | `v_eq_f_of_tstar_lt` |
+| Backward induction, observation phase | `f_lt_g_of_le_tstar`, `v_eq_g_of_le_tstar` |
+| First steps of the proof: v(n) = f(n) and v(n−1) = f(n−1) | `v_self`, `v_pred` |
+| No rule based on the current state beats the threshold rule | `u_le_v`, `threshold_tstar_optimal` |
+| Win probability with threshold s: (s/n)(1/s + … + 1/(n−1)) for 1 ≤ s ≤ n, and 1/n for s = 0 | `winProb_eq` |
+| The optimal value | `v_one_eq` |
+| **Stronger form**: no rule that sees all relative ranks so far beats threshold t\*, and that rule wins with probability exactly v(1) | `threshold_optimal`, `prob_wins_le` |
+| The threshold rule in the permutation model wins with the chain's probability | `prob_wins_threshold_eq_winProb` |
+
+### Remark 3.2 and Figure 1 ([`Asymptotic.lean`](SecretaryProblem/Asymptotic.lean))
+
+| Report | Lean theorem |
+| --- | --- |
+| 1/t + … + 1/(n−1) ≈ log(n/t), as the explicit bounds log(n/t) ≤ 1/t + … + 1/(n−1) ≤ log((n−1)/(t−1)) (the upper one for t ≥ 2) | `log_le_H`, `H_le_log` |
+| t\* ≈ n/e, as the explicit bound n/e − 1 ≤ t\* ≤ n/e + 1 | `tstar_bounds` |
+| t\*/n → 1/e | `tendsto_tstar_div` |
+| Figure 1: t\* = 37 for n = 100 | `tstar_100` |
+| … with win probability 0.3710… | `v_100`, `v_100_bounds` |
+
+The 1/e ≈ 37% in Remark 3.2 is the fraction t\*/n of items to observe. The report states no limit for the win probability, but the formalization also proves that it tends to 1/e (`tendsto_v_one`, `tendsto_winProb_tstar`).
+
+### Section 4: the numeric solution ([`Chain.lean`](SecretaryProblem/Chain.lean), [`Optimal.lean`](SecretaryProblem/Optimal.lean))
+
+| Report | Lean theorem |
+| --- | --- |
+| Taking π⁽ᵏ⁾ = π⁽⁰⁾Pᵏ as the distribution after k steps, the mass in W after s + 1 (or more) steps is the win probability with threshold s | `win_after_steps`, `win_after_steps_eq` |
+| The absorbing win state W: after any number of steps W stays in W, and L never reaches W | `pow_absorbing` |
+| The threshold t\* maximizes the curve in Figure 1 | `win_after_steps_le_tstar`, `winProb_le_tstar` |
+
+## Notes on the proofs in the report
+
+- **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
+- **Hidden lemma.** The induction uses, without saying so, that 1/t + … + 1/(n−1) decreases in t. This is `H_antitone`.
+- **Constant value in the observation phase.** Throughout the observation phase (1 ≤ t ≤ t\*), the optimal value is the same at every time: v(t) = (t\*/n)(1/t\* + … + 1/(n−1)) (`u_threshold_obs` with `u_threshold_tstar`).
+- **Absorption time.** Section 4 reads the win probability after t\* + 1 transitions. The chain is absorbed by then, so any later step gives the same value (`win_after_steps` holds for every k ≥ s + 1).
+- **Scope of the Markov property.** The report checks it for the candidate history. `markov_property_local`, `markov_property_local_noCandAfter` and `markov_property_local_isBest` show it for any information about the relative order of the first t items, which is all that is seen by time t (for the step to W, the information must make item t a candidate), so even a stopping rule that decides from all the relative ranks seen so far cannot do better (`threshold_optimal`).
+
+## Files
+
+| File | Contents |
+| --- | --- |
+| `Basic.lean` | f, p, H and the sum identities behind the row sums and the closed form |
+| `Optimal.lean` | v, g, t\*, Theorem 3.1, rules based on the current state, closed forms |
+| `Chain.lean` | the transition matrix, the n = 5 example, matrix powers |
+| `Permutations.lean` | uniform rankings, Eq (1)–(4), the Markov property |
+| `Stopping.lean` | optimality over all rules that see the relative ranks |
+| `Asymptotic.lean` | the logarithm bounds, the limits and n = 100 |
+
+## License
+
+The Lean files in this folder are released under the [MIT License](../LICENSE). The report they formalize is group work by Anton Björk, Samuel Jonsson and Rafael Proença, and it is not covered by that license (see the [License section](../README.md#license) of the repository README).

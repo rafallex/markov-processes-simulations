@@ -16,6 +16,7 @@ We used a Markov chain to work out when to stop in a sequence of randomly ordere
 
 ```
 markov-processes-simulations/
+├── lean/                               # Lean 4 proofs of the report's results (see lean/README.md)
 ├── notebooks/
 │   ├── card_shuffling.ipynb            # mixing time for a top-to-random shuffle
 │   ├── random_walks_recurrence.ipynb   # Pólya recurrence of random walks in d dimensions
@@ -87,4 +88,4 @@ The project builds on Cory Simon's paper *The Best Choice Problem: calculating t
 
 ## License
 
-The notebooks in `notebooks/` and their figures are released under the [MIT License](LICENSE). The group project in `project/` (the report, `Simulation.ipynb` and `exec_nb.py`) and `figures/secretary_three_way_validation.png` were written together with Anton Björk and Samuel Jonsson and are not covered by that license.
+The notebooks in `notebooks/` with their figures, and the Lean proofs in `lean/`, are released under the [MIT License](LICENSE). The group project in `project/` (the report, `Simulation.ipynb` and `exec_nb.py`) and `figures/secretary_three_way_validation.png` were written together with Anton Björk and Samuel Jonsson and are not covered by that license.
