@@ -17,6 +17,8 @@ the optimal value, and this file solves the recursion, without counting any perm
 * `val_extreme`: the optimal win probability is `2 ⌊n/2⌋ ⌈n/2⌉ / (n (n - 1))`, exactly twice
   the optimal probability of picking the second best item (`val_extreme_eq_two_mul`);
 * `best_or_worst_optimal`: the statement for rules;
+* `extremeRule_optimal`: an explicit optimal rule: reject the first `⌊n/2⌋` items, then take
+  the first one that is the best or the worst so far;
 * `tendsto_extreme`: the limit is `1/2`.
 -/
 
@@ -173,6 +175,61 @@ theorem best_or_worst_optimal {n : ℕ} (hn : 2 ≤ n) :
         2 * (((n / 2 : ℕ) : ℝ) * (n - (n / 2 : ℕ))) / (n * (n - 1)) := by
   rw [← val_extreme hn]
   exact rank_optimal (extreme n) n
+
+/-- Reject the first `s` items, then take the first one that is the best or the worst so far. -/
+def extremeRule (s : ℕ) : Rule := fun k _ σ ↦ s ≤ k ∧ (relRank σ k = 0 ∨ relRank σ k = k)
+
+lemma adapted_extremeRule (s : ℕ) : Adapted (extremeRule s) := fun k m hm σ ↦ by
+  unfold extremeRule
+  rw [relRank_res σ (by omega)]
+
+/-- **An explicit optimal rule.** Rejecting the first `⌊n/2⌋` items and then taking the first
+one that is the best or the worst so far reaches the optimal win probability. -/
+theorem extremeRule_optimal {n : ℕ} (hn : 2 ≤ n) :
+    E n (fun σ ↦ reward (extreme n) (extremeRule (n / 2)) σ n 0) = val (extreme n) n 0 := by
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have h0 : (0 : ℝ) < n := by linarith
+  have h1 : (0 : ℝ) < n - 1 := by linarith
+  refine E_reward_eq_val (adapted_extremeRule _) fun k d hd σ ↦ ?_
+  have hk0 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+  have hr := relRank_le σ k
+  constructor
+  · -- Stopping is right from the middle on.
+    rintro ⟨hs, hx⟩
+    rw [val_extreme_aux hn d (k + 1) (by omega) (by omega),
+      pay_extreme hn d (k + 1) _ (by omega) (by omega) (by omega),
+      ite_eq_left (hx.imp id (congrArg (· + 1))), bound, ite_eq_left (by omega),
+      div_le_div_iff₀ (mul_pos h0 h1) h0]
+    have h2 : (n : ℝ) ≤ 2 * k + 1 := by exact_mod_cast (show n ≤ 2 * k + 1 by omega)
+    have := mul_nonneg (mul_nonneg hk0.le h0.le) (by linarith : (0 : ℝ) ≤ 2 * k + 1 - n)
+    push_cast
+    linarith
+  · intro hno
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · -- The first item: going on is at least as good.
+      rw [show relRank σ 0 = 0 by omega, pay_extreme_one hn (by omega)]
+      have hv := val_extreme_aux hn d 1 le_rfl (by omega)
+      rw [Nat.zero_add, hv, bound_succ_of_lt (k := 0) (by omega), div_le_div_iff₀ h0
+        (mul_pos h0 h1)]
+      have h3 := mul_sub_le_half n 1
+      rw [Nat.cast_one, one_mul] at h3
+      have := mul_le_mul_of_nonneg_left h3 h0.le
+      linarith
+    · rw [pay_extreme hn d (k + 1) _ (by omega) (by omega) (by omega)]
+      split_ifs with hx
+      · -- An extreme item before the middle.
+        have hk2 : k < n / 2 := by
+          by_contra h
+          exact hno ⟨not_lt.mp h, hx.imp id Nat.succ.inj⟩
+        rw [val_extreme_aux hn d (k + 1) (by omega) (by omega), bound_succ_of_lt (by omega),
+          div_le_div_iff₀ h0 (mul_pos h0 h1)]
+        have h2 : (2 : ℝ) * k + 1 ≤ n := by exact_mod_cast (show 2 * k + 1 ≤ n by omega)
+        have h3 := mul_sub_le_half n (k + 1)
+        push_cast at h3 ⊢
+        have h4 := mul_le_mul_of_nonneg_left h3 h0.le
+        have h5 := mul_nonneg (mul_nonneg hk0.le h0.le) (by linarith : (0 : ℝ) ≤ n - 2 * k - 1)
+        linarith
+      · exact val_nonneg _ _ _
 
 /-- The optimal win probability tends to `1/2`. -/
 theorem tendsto_extreme : Tendsto (fun n : ℕ ↦ val (extreme n) n 0) atTop (𝓝 (1 / 2)) := by
