@@ -71,7 +71,7 @@ That this random process fills out exactly the Sierpinski triangle and the fern,
 ![Barnsley's fern](figures/barnsley_fern.png)
 *Barnsley's fern from a weighted four-map IFS, sharpening as the point count grows.*
 
-**`stationary_distributions.ipynb`** — computes stationary distributions as the null space of (P − I)ᵀ via SVD, and verifies πP = π. Handles both the irreducible case (one stationary distribution, e.g. π = [1/3, 2/3]) and a reducible chain with two absorbing classes, where the method recovers both stationary distributions.
+**`stationary_distributions.ipynb`** — computes stationary distributions as the null space of (P − I)ᵀ via SVD, and verifies πP = π. Handles both the irreducible case (one stationary distribution, e.g. π = [1/3, 2/3]) and a reducible chain with two absorbing classes, where the method recovers both stationary distributions. That the method is correct for irreducible chains, and that Example 2 has no stationary distributions other than mixtures of those two, is proved in Lean in [`Stationary.lean`](lean/SecretaryProblem/Stationary.lean).
 
 ## Project: the secretary problem as a finite Markov chain
 

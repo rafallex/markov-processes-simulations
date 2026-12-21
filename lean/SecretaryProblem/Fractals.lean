@@ -115,7 +115,8 @@ theorem tendsto_iterate (hf : ∀ i, ContractingWith K (f i)) (S : NonemptyCompa
   rw [tendsto_iff_dist_tendsto_zero]
   refine squeeze_zero (fun _ ↦ dist_nonneg) (dist_iterate_le hf S) ?_
   have hK : (K : ℝ) < 1 := (hf (Classical.arbitrary ι)).1
-  simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one K.coe_nonneg hK).mul_const (dist S (attractor hf))
+  simpa using
+    (tendsto_pow_atTop_nhds_zero_of_lt_one K.coe_nonneg hK).mul_const (dist S (attractor hf))
 
 end Attractor
 
