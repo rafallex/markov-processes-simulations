@@ -14,7 +14,7 @@ This folder is a [Lean 4](https://lean-lang.org/) and [Mathlib](https://github.c
 
 It also proves a stronger form of Theorem 3.1: the threshold rule is optimal among all stopping rules that decide from the relative ranks seen so far, not only among those that decide from the current state of the chain.
 
-Beyond the report, the library proves related results on optimal stopping, the claims of the card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean)), Pólya's theorem on random walks ([`Polya.lean`](SecretaryProblem/Polya.lean)), and the chaos game that draws the fractals of the IFS notebook ([`Fractals.lean`](SecretaryProblem/Fractals.lean)).
+Beyond the report, the library proves related results on optimal stopping, the claims of the card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean)), Pólya's theorem on random walks ([`Polya.lean`](SecretaryProblem/Polya.lean)), the chaos game that draws the fractals of the IFS notebook ([`Fractals.lean`](SecretaryProblem/Fractals.lean)), and stationary distributions of finite chains ([`Stationary.lean`](SecretaryProblem/Stationary.lean)).
 
 Nothing is assumed. The library has no `sorry`, and every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -273,6 +273,22 @@ Transience: for d ≥ 3 the function 1/√(|x|² + 40) never increases on averag
 
 "Fill out exactly" means that the closure of the set of visited points is the fractal. The key step is that every finite list of maps is drawn infinitely often with probability 1 (`ae_word`), by the second Borel–Cantelli lemma.
 
+## The stationary distribution notebook ([`Stationary.lean`](SecretaryProblem/Stationary.lean))
+
+This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](../notebooks/stationary_distributions.ipynb), for a chain on a finite set with transition matrix P (Mathlib's `rowStochastic`). A distribution π is stationary if πP = π. "Irreducible" (`Matrix.IsIrreducible`) means that every state can be reached from every other one, and "primitive" (`Matrix.IsPrimitive`) that some power of P has only positive entries.
+
+| Result | Lean theorem |
+| --- | --- |
+| Every finite chain has a stationary distribution | `exists_stationary` |
+| **An irreducible chain has exactly one**, and it gives every state positive probability | `existsUnique_stationary`, `stationary_pos` |
+| **The notebook's method is correct**: for an irreducible chain, a vector in the null space of (P − I)ᵀ, divided by its sum, is the stationary distribution | `null_vector_eq`, `stationary_of_null_vector` |
+| For an irreducible chain, the distribution averaged over the first n steps tends to π, from any start | `tendsto_average` |
+| **Convergence**: for a primitive chain, the distribution after n steps tends to π, from any start | `tendsto_pow` |
+| The speed: if all entries of P^k are at least δ, the distance to π shrinks by the factor 1 − \|S\|δ every k steps | `l1_pow_le` |
+| Example 1: π = (1/3, 2/3) is the only stationary distribution, and the chain converges to it | `example_one` |
+| Example 2, with two absorbing classes: the stationary distributions are exactly the mixtures of (1/3, 2/3, 0) and (0, 0, 1) | `example_two` |
+| The three-state chain of `markov_chain_and_ifs.ipynb` converges to the uniform distribution | `three_state` |
+
 ## Notes on the proofs in the report
 
 - **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
@@ -302,6 +318,7 @@ Transience: for d ≥ 3 the function 1/√(|x|² + 40) never increases on averag
 | `CardShuffling.lean` | the top-to-random shuffle: E(T) = N · H_N, uniformity at T, mixing time |
 | `Polya.lean` | Pólya's theorem: the random walk on ℤ^d is recurrent exactly for d ≤ 2 |
 | `Fractals.lean` | Hutchinson's theorem and the chaos game, for the Sierpinski triangle and Barnsley's fern |
+| `Stationary.lean` | stationary distributions of finite chains: existence, uniqueness, convergence |
 | `Prophet.lean` | the prophet inequality |
 | `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |
 
