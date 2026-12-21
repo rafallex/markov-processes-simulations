@@ -130,6 +130,8 @@ Picking the best item or the second best item are cases of one problem: stop at 
 | The next relative rank is uniform and independent of everything seen before | `E_local_mul_relRank` |
 | The expected reward of an item depends on the past only through its relative rank | `E_local_mul_rk` |
 | **Optimal stopping for any rank reward**: `optRule q n` earns `val q n 0` on average, and no rule that sees the relative ranks earns more | `rank_optimal` |
+| Any rule that makes the better choice at each step is optimal, whatever it does in ties | `E_reward_eq_val` |
+| **Symmetry**: the k-th worst item is exactly as hard to pick as the k-th best | `val_reverse` |
 | q = 1 at the best item gives the secretary problem, with value v(1) | `E_reward_best`, `val_best` |
 | q = 1 at the second best item gives the postdoc problem | `E_reward_second`, `val_second` |
 
@@ -141,8 +143,21 @@ With q = 1 for the best and for the worst item (Bayón, Fortuny Ayuso, Grau, Oll
 | --- | --- |
 | An item that is the best or worst of the first m ≥ 2 items stays so with probability m/n | `pay_extreme` |
 | **Best-or-worst problem**: the optimal win probability is 2⌊n/2⌋⌈n/2⌉/(n(n−1)) | `best_or_worst_optimal`, `val_extreme` |
+| **An explicit optimal rule**: reject the first ⌊n/2⌋ items, then take the first one that is the best or the worst so far | `extremeRule_optimal` |
 | That is exactly twice the optimal probability for the second best item | `val_extreme_eq_two_mul` |
 | It tends to 1/2 | `tendsto_extreme` |
+
+### The expected rank is at most 4 ([`ExpectedRank.lean`](SecretaryProblem/ExpectedRank.lean))
+
+Now make the *average rank* of the chosen item as small as possible, where rank 1 is the best. Taking the first item gives (n + 1)/2 on average, which grows with n. But there is a rule that sees only relative ranks and whose average rank is at most 4 for **every** n. Chow, Moriguti, Robbins and Samuels (1964) found the exact limit, 3.8695…; the bound 4 has a short proof, by backward induction with an explicit solution of the continuous version of the recursion. A rule that never stops counts as rank n + 1.
+
+| Result | Lean theorem |
+| --- | --- |
+| An item of relative rank r among the first m has expected final rank r(n+1)/(m+1) | `pay_lin` |
+| Backward induction: c(k) · (√(kn) + 1 − k) ≤ n + 1, where c(k) is the optimal expected rank after k rejections | `cost_mul_le` |
+| **Expected rank at most 4**, for every n | `cost_le_four`, `expected_rank_le_four` |
+| The rule `optRule (lin n) n` has the smallest expected rank of all rules that see the relative ranks, and it always stops | `expected_rank_optimal`, `optRule_last` |
+| For comparison: the first item has expected rank (n + 1)/2 | `expected_rank_first` |
 
 ## Beyond the report: Bruss's odds theorem ([`Odds.lean`](SecretaryProblem/Odds.lean))
 
@@ -229,6 +244,7 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | `Postdoc.lean` | the postdoc problem: picking the second best item |
 | `RankReward.lean` | optimal stopping for any reward that depends on the final rank |
 | `BestOrWorst.lean` | picking the best or the worst item |
+| `ExpectedRank.lean` | the optimal expected rank is at most 4 for every n |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem, and its optimality |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |

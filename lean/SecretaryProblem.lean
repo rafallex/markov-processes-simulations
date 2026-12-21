@@ -13,3 +13,4 @@ import SecretaryProblem.Monotone
 import SecretaryProblem.Postdoc
 import SecretaryProblem.RankReward
 import SecretaryProblem.BestOrWorst
+import SecretaryProblem.ExpectedRank
