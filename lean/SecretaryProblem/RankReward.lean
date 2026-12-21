@@ -19,7 +19,10 @@ is, rules that see the relative order of all the items so far.
   by backward induction. The relative rank of the next item is uniform on `0, …, k`, and we
   take the better of stopping (`pay`) and going on (`val`);
 * `optRule q n`: stop when `pay` is at least `val`;
-* `rank_optimal`: `optRule q n` earns exactly `val q n 0`, and no adapted rule earns more.
+* `rank_optimal`: `optRule q n` earns exactly `val q n 0`, and no adapted rule earns more;
+* `E_reward_eq_val`: so does every rule that makes the better choice at each step, whatever it
+  does in ties. This is how to check that an explicit rule is optimal;
+* `val_reverse`: turning the ranking upside down does not change the optimal value.
 
 A rule that never stops earns `0`. No assumption on `q` is needed.
 
@@ -126,6 +129,14 @@ lemma relRank_res (σ : Perm (Fin (m + 1))) {k : ℕ} (hk : k < m) :
     simp only [mem_filter, mem_univ, true_and]
     refine ⟨hj.1, not_le.mp ?_⟩
     exact (not_congr (res_le_iff σ ⟨k, hk⟩ ⟨j, by omega⟩)).mp (not_le.mpr hj.2)
+
+lemma relRank_le (σ : Perm (Fin m)) (k : ℕ) : relRank σ k ≤ k := by
+  unfold relRank
+  split_ifs with h
+  · refine (card_le_card_of_injOn (t := range k) (fun j : Fin m ↦ (j : ℕ)) (fun j hj ↦ ?_)
+      fun _ _ _ _ h ↦ Fin.ext h).trans (card_range k).le
+    exact mem_coe.mpr (mem_range.mpr (mem_filter.mp (mem_coe.mp hj)).2.1)
+  · exact Nat.zero_le k
 
 lemma relRank_last (σ : Perm (Fin (m + 1))) : relRank σ m = σ (Fin.last m) := by
   unfold relRank
@@ -320,12 +331,16 @@ theorem E_reward_le (hS : Adapted S) :
     · simpa using mul_le_mul_of_nonneg_left
         (le_max_right (pay q d (k + 1) (relRank σ k)) (val q d (k + 1))) (hg0 n σ)
 
-/-- **Backward induction, equality.** The rule `optRule` earns exactly `val`. -/
-theorem E_reward_optRule :
+/-- **Backward induction, equality.** A rule that stops only when stopping is at least as good
+as going on, and goes on only when that is at least as good as stopping, earns exactly `val`.
+In a tie it may do either. -/
+theorem E_reward_eq (hS : Adapted S)
+    (hopt : ∀ k d, n = k + 1 + d → ∀ σ : Perm (Fin n),
+      (S k n σ → val q d (k + 1) ≤ pay q d (k + 1) (relRank σ k)) ∧
+        (¬ S k n σ → pay q d (k + 1) (relRank σ k) ≤ val q d (k + 1))) :
     ∀ d k, n = k + d → ∀ g : ∀ n, Perm (Fin n) → ℝ, LocalF k g →
-      E n (fun σ ↦ g n σ * reward q (optRule q n) σ d k) = E n (g n) * val q d k := by
+      E n (fun σ ↦ g n σ * reward q S σ d k) = E n (g n) * val q d k := by
   classical
-  have hS := adapted_optRule q n
   intro d
   induction d with
   | zero =>
@@ -339,13 +354,19 @@ theorem E_reward_optRule :
       ← E_local_mul_relRank (show k < n by omega) hg
         fun r ↦ max (pay q d (k + 1) r) (val q d (k + 1)), hgo, ← E_mul_const, ← E_add]
     refine E_congr fun σ ↦ ?_
-    have hiff : optRule q n k n σ ↔
-        val q d (k + 1) ≤ pay q d (k + 1) (relRank σ k) := by
-      unfold optRule; rw [show n - (k + 1) = d by omega]
-    by_cases h : optRule q n k n σ
-    · rw [ite_eq_left h, ite_eq_left h, max_eq_left (hiff.mp h)]; ring
-    · rw [ite_eq_right h, ite_eq_right h,
-        max_eq_right (not_le.mp fun h' ↦ h (hiff.mpr h')).le]; ring
+    obtain ⟨h1, h2⟩ := hopt k d (by omega) σ
+    by_cases h : S k n σ
+    · rw [ite_eq_left h, ite_eq_left h, max_eq_left (h1 h)]; ring
+    · rw [ite_eq_right h, ite_eq_right h, max_eq_right (h2 h)]; ring
+
+/-- Such a rule is optimal: it earns `val q n 0`, which by `rank_optimal` no rule beats. -/
+theorem E_reward_eq_val (hS : Adapted S)
+    (hopt : ∀ k d, n = k + 1 + d → ∀ σ : Perm (Fin n),
+      (S k n σ → val q d (k + 1) ≤ pay q d (k + 1) (relRank σ k)) ∧
+        (¬ S k n σ → pay q d (k + 1) (relRank σ k) ≤ val q d (k + 1))) :
+    E n (fun σ ↦ reward q S σ n 0) = val q n 0 := by
+  have h := E_reward_eq hS hopt n 0 (Nat.zero_add n).symm (fun _ _ ↦ 1) (fun _ _ _ ↦ rfl)
+  simpa only [one_mul, E_one] using h
 
 end Induction
 
@@ -356,13 +377,67 @@ theorem rank_optimal (q : ℕ → ℝ) (n : ℕ) :
     E n (fun σ ↦ reward q (optRule q n) σ n 0) = val q n 0 ∧
       ∀ S : Rule, Adapted S → E n (fun σ ↦ reward q S σ n 0) ≤ val q n 0 := by
   constructor
-  · have h := E_reward_optRule (q := q) n 0 (Nat.zero_add n).symm (fun _ _ ↦ 1)
-      (fun _ _ _ ↦ rfl)
-    simpa only [one_mul, E_one] using h
+  · refine E_reward_eq_val (adapted_optRule q n) fun k d hd σ ↦ ?_
+    unfold optRule
+    rw [show n - (k + 1) = d by omega]
+    exact ⟨id, fun h ↦ (not_le.mp h).le⟩
   · intro S hS
     have h := E_reward_le (q := q) hS n 0 (Nat.zero_add n).symm (fun _ _ ↦ 1)
       (fun _ _ _ ↦ rfl) (fun _ _ ↦ zero_le_one)
     simpa only [one_mul, E_one] using h
+
+/-! ### General facts about the optimal value -/
+
+lemma val_nonneg (q : ℕ → ℝ) : ∀ d k, 0 ≤ val q d k := by
+  intro d
+  induction d with
+  | zero => intro k; exact le_rfl
+  | succ d ih =>
+    intro k
+    rw [val]
+    exact div_nonneg (sum_nonneg fun r _ ↦ (ih (k + 1)).trans (le_max_right _ _))
+      (by positivity)
+
+/-- Rejecting an item never raises the optimal value. -/
+lemma val_succ_le (q : ℕ → ℝ) (d k : ℕ) : val q d (k + 1) ≤ val q (d + 1) k := by
+  have hk : (0 : ℝ) < k + 1 := by positivity
+  rw [val, le_div_iff₀ hk]
+  calc val q d (k + 1) * (k + 1) = ∑ _r ∈ range (k + 1), val q d (k + 1) := by
+        rw [sum_const, card_range, nsmul_eq_mul]; push_cast; ring
+    _ ≤ _ := sum_le_sum fun r _ ↦ le_max_right _ _
+
+lemma pay_reverse (q : ℕ → ℝ) {n : ℕ} : ∀ d m r, m + d = n → r < m →
+    pay (fun r ↦ q (n - 1 - r)) d m r = pay q d m (m - 1 - r) := by
+  intro d
+  induction d with
+  | zero => rintro m r rfl _; rfl
+  | succ d ih =>
+    intro m r hm hr
+    rw [pay, pay, ih (m + 1) (r + 1) (by omega) (by omega), ih (m + 1) r (by omega) (by omega),
+      show m + 1 - 1 - (r + 1) = m - 1 - r by omega, show m + 1 - 1 - r = m - 1 - r + 1 by omega]
+    have hc : ((m - 1 - r : ℕ) : ℝ) = m - 1 - r := by
+      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_one]
+    rw [hc]
+    ring
+
+lemma val_reverse_aux (q : ℕ → ℝ) {n : ℕ} : ∀ d k, k + d = n →
+    val (fun r ↦ q (n - 1 - r)) d k = val q d k := by
+  intro d
+  induction d with
+  | zero => intro k _; rfl
+  | succ d ih =>
+    intro k hk
+    rw [val, val, ih (k + 1) (by omega),
+      ← sum_range_reflect (fun r ↦ max (pay q d (k + 1) r) (val q d (k + 1)))]
+    congr 1
+    refine sum_congr rfl fun r hr ↦ ?_
+    rw [pay_reverse q d (k + 1) r (by omega) (mem_range.mp hr)]
+
+/-- **Symmetry.** Turning the ranking upside down does not change the optimal value. So the
+`k`-th worst item is exactly as hard to pick as the `k`-th best. -/
+theorem val_reverse (q : ℕ → ℝ) (n : ℕ) :
+    val (fun r ↦ q (n - 1 - r)) n 0 = val q n 0 :=
+  val_reverse_aux q n 0 (Nat.zero_add n)
 
 /-! ### The best item and the second best item as special cases -/
 
