@@ -14,6 +14,8 @@ This folder is a [Lean 4](https://lean-lang.org/) and [Mathlib](https://github.c
 
 It also proves a stronger form of Theorem 3.1: the threshold rule is optimal among all stopping rules that decide from the relative ranks seen so far, not only among those that decide from the current state of the chain.
 
+Beyond the report, the library proves related results on optimal stopping, and the claims of the card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean)).
+
 Nothing is assumed. The library has no `sorry`, and every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Building
@@ -222,6 +224,22 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | In the example the prophet gets 2 − ε and every such rule gets 1 | `integral_prophet_tight`, `tight_rule` |
 | **The constant 2 is optimal**: for every c > 1/2 there are independent integrable rewards where no rule earns c · E[max] | `prophet_constant_optimal` |
 
+## The card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean))
+
+This file proves the claims of [`notebooks/card_shuffling.ipynb`](../notebooks/card_shuffling.ipynb). One shuffle takes the top card and puts it back at a uniformly random position. T is the number of shuffles until the card that started at the bottom is itself taken from the top and reinserted. The proofs are about whole decks of N cards (`Perm (Fin (n + 1))` with N = n + 1), on any probability space with independent uniform insert positions.
+
+| Result | Lean theorem |
+| --- | --- |
+| **E(T) = N · H_N** | `lintegral_T` |
+| **The deck is exactly uniform once T has happened**: P(deck = σ, T ≤ t) = P(T ≤ t)/N! for every order σ | `deck_uniform_of_T_le` |
+| The reason: the cards below the marked one are always in uniformly random order | `undone_invariant` |
+| So after t shuffles, the probability of any set of orders is within P(T > t) of its uniform value | `abs_prob_deck_sub_le` |
+| P(T > t) ≤ 2 √N e^(−t/(2N)) | `prob_T_gt_le` |
+| **Mixing time**: N log N + cN shuffles bring the deck within 2e^(−c/2) of uniform | `mixing_time` |
+| Independent uniform insert positions exist, so the results are not vacuous | `exists_uniformMoves` |
+
+The uniformity argument is due to Aldous and Diaconis (1986), whose bound e^(−c) is sharper than the 2e^(−c/2) proved here.
+
 ## Notes on the proofs in the report
 
 - **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
@@ -248,6 +266,7 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem, and its optimality |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
+| `CardShuffling.lean` | the top-to-random shuffle: E(T) = N · H_N, uniformity at T, mixing time |
 | `Prophet.lean` | the prophet inequality |
 | `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |
 

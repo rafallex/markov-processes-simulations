@@ -18,7 +18,7 @@ We used a Markov chain to work out when to stop in a sequence of randomly ordere
 
 ```
 markov-processes-simulations/
-├── lean/                               # Lean 4 proofs of the report's results and extensions (see lean/README.md)
+├── lean/                               # Lean 4 proofs: the report, extensions and card shuffling (see lean/README.md)
 ├── notebooks/
 │   ├── card_shuffling.ipynb            # mixing time for a top-to-random shuffle
 │   ├── random_walks_recurrence.ipynb   # Pólya recurrence of random walks in d dimensions
@@ -48,7 +48,7 @@ python exec_nb.py   # executes Simulation.ipynb and prints the per-cell executio
 
 ## Notebooks
 
-**`card_shuffling.ipynb`** — top-to-random shuffle: take the top card and reinsert it at a uniformly random position. The deck is mixed once the original bottom card resurfaces, and that time has expectation E(T) = N·H_N (N times the N-th harmonic number), so it grows like N·log N. Simulating 10,000 decks per size matches the closed form tightly — for a 52-card deck the simulated mean was 235.47 against the theoretical 235.98. The notebook also breaks T into its geometric components and plots the distributions.
+**`card_shuffling.ipynb`** — top-to-random shuffle: take the top card and reinsert it at a uniformly random position. The deck is mixed once the original bottom card resurfaces, and that time has expectation E(T) = N·H_N (N times the N-th harmonic number), so it grows like N·log N. Simulating 10,000 decks per size matches the closed form tightly — for a 52-card deck the simulated mean was 235.47 against the theoretical 235.98. The notebook also breaks T into its geometric components and plots the distributions. The formula for E(T), and the fact that the deck is exactly uniform at time T, are proved in Lean in [`CardShuffling.lean`](lean/SecretaryProblem/CardShuffling.lean).
 
 ![Shuffle mixing time](figures/shuffle_mixing_time.png)
 *Shuffles needed to mix, for decks of 5 to 52 cards — the simulated mean (green) lands on the theoretical expectation N·H(N) (red dashed); 235.5 vs 236.0 for a full deck.*
