@@ -14,7 +14,7 @@ This folder is a [Lean 4](https://lean-lang.org/) and [Mathlib](https://github.c
 
 It also proves a stronger form of Theorem 3.1: the threshold rule is optimal among all stopping rules that decide from the relative ranks seen so far, not only among those that decide from the current state of the chain.
 
-Beyond the report, the library proves related results on optimal stopping, and the claims of the card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean)).
+Beyond the report, the library proves related results on optimal stopping, the claims of the card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean)), and Pólya's theorem on random walks ([`Polya.lean`](SecretaryProblem/Polya.lean)).
 
 Nothing is assumed. The library has no `sorry`, and every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -240,6 +240,22 @@ This file proves the claims of [`notebooks/card_shuffling.ipynb`](../notebooks/c
 
 The uniformity argument is due to Aldous and Diaconis (1986), whose bound e^(−c) is sharper than the 2e^(−c/2) proved here.
 
+## The random walk notebook: Pólya's theorem ([`Polya.lean`](SecretaryProblem/Polya.lean))
+
+This file proves the theorem behind [`notebooks/random_walks_recurrence.ipynb`](../notebooks/random_walks_recurrence.ipynb). The simple random walk on ℤ^d moves to one of the 2d neighbouring points with equal probability. The results hold on any probability space with independent uniform steps.
+
+| Result | Lean theorem |
+| --- | --- |
+| **Pólya's theorem**: for d ≥ 1, the walk returns to its starting point with probability 1 if and only if d ≤ 2 | `polya` |
+| For d ≤ 2 it returns infinitely often, with probability 1 | `visits_infinitely_often` |
+| For d ≥ 3 it returns with probability at most √(40/41) < 1 | `prob_return_le` |
+| In every dimension it returns with probability at least 1/(2d) | `one_div_le_prob_return` |
+| Independent uniform steps exist, so the results are not vacuous | `exists_uniformSteps` |
+
+Recurrence: every path has at most one last visit to the origin before time N, so P(no return within N steps) · Σ_{n≤N} P(at the origin at time n) ≤ 1 (`noReturn_mul_sum_le`), and that sum diverges for d ≤ 2. For d = 2 the probabilities are the squares of those for d = 1, because x + y and x − y are independent one-dimensional walks (`pOrigin_two`).
+
+Transience: for d ≥ 3 the function 1/√(|x|² + 40) never increases on average along the walk (`sum_potential_le`), and it is smaller at the neighbours of the origin than at the origin. This needs no Fourier analysis. The bound √(40/41) ≈ 0.988 only shows that the probability is below 1; the true value for d = 3 is about 0.34.
+
 ## Notes on the proofs in the report
 
 - **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
@@ -267,6 +283,7 @@ The uniformity argument is due to Aldous and Diaconis (1986), whose bound e^(−
 | `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem, and its optimality |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
 | `CardShuffling.lean` | the top-to-random shuffle: E(T) = N · H_N, uniformity at T, mixing time |
+| `Polya.lean` | Pólya's theorem: the random walk on ℤ^d is recurrent exactly for d ≤ 2 |
 | `Prophet.lean` | the prophet inequality |
 | `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |
 
