@@ -18,7 +18,7 @@ We used a Markov chain to work out when to stop in a sequence of randomly ordere
 
 ```
 markov-processes-simulations/
-├── lean/                               # Lean 4 proofs: the report, extensions, card shuffling, Pólya (see lean/README.md)
+├── lean/                               # Lean 4 proofs: the report, extensions and the notebooks (see lean/README.md)
 ├── notebooks/
 │   ├── card_shuffling.ipynb            # mixing time for a top-to-random shuffle
 │   ├── random_walks_recurrence.ipynb   # Pólya recurrence of random walks in d dimensions
@@ -62,6 +62,8 @@ python exec_nb.py   # executes Simulation.ipynb and prints the per-cell executio
 1. A 3-state Markov chain simulator (Python port of the course's MATLAB code). For the doubly-stochastic example matrix the visited-state frequencies (≈0.34 / 0.39 / 0.28 over 79 steps) sit around the uniform stationary distribution of 1/3 each.
 2. The Sierpinski triangle from the chaos game — an IFS of three equally-weighted affine maps, 50,000 points.
 3. Barnsley's fern from a weighted IFS of four affine maps.
+
+That this random process fills out exactly the Sierpinski triangle and the fern, with probability 1, is proved in Lean in [`Fractals.lean`](lean/SecretaryProblem/Fractals.lean).
 
 ![Sierpinski triangle](figures/sierpinski_triangle.png)
 *The Sierpinski triangle emerging from the chaos game, from 100 to 50,000 points.*

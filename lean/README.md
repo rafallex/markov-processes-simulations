@@ -14,7 +14,7 @@ This folder is a [Lean 4](https://lean-lang.org/) and [Mathlib](https://github.c
 
 It also proves a stronger form of Theorem 3.1: the threshold rule is optimal among all stopping rules that decide from the relative ranks seen so far, not only among those that decide from the current state of the chain.
 
-Beyond the report, the library proves related results on optimal stopping, the claims of the card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean)), and Pólya's theorem on random walks ([`Polya.lean`](SecretaryProblem/Polya.lean)).
+Beyond the report, the library proves related results on optimal stopping, the claims of the card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean)), Pólya's theorem on random walks ([`Polya.lean`](SecretaryProblem/Polya.lean)), and the chaos game that draws the fractals of the IFS notebook ([`Fractals.lean`](SecretaryProblem/Fractals.lean)).
 
 Nothing is assumed. The library has no `sorry`, and every theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -256,6 +256,23 @@ Recurrence: every path has at most one last visit to the origin before time N, s
 
 Transience: for d ≥ 3 the function 1/√(|x|² + 40) never increases on average along the walk (`sum_potential_le`), and it is smaller at the neighbours of the origin than at the origin. This needs no Fourier analysis. The bound √(40/41) ≈ 0.988 only shows that the probability is below 1; the true value for d = 3 is about 0.34.
 
+## The fractal notebook: the chaos game ([`Fractals.lean`](SecretaryProblem/Fractals.lean))
+
+[`notebooks/markov_chain_and_ifs.ipynb`](../notebooks/markov_chain_and_ifs.ipynb) draws the Sierpinski triangle and Barnsley's fern by applying randomly chosen maps to a point, again and again. This file proves that the method works. The general results hold for finitely many contractions of any complete metric space, chosen independently with any positive probabilities.
+
+| Result | Lean theorem |
+| --- | --- |
+| **Hutchinson's theorem** (1981): exactly one nonempty compact set A satisfies A = ⋃ f_i(A) | `existsUnique_attractor` |
+| Any nonempty compact starting shape turns into A, exponentially fast in the Hausdorff distance | `dist_iterate_le`, `tendsto_iterate` |
+| Every run of the chaos game approaches A exponentially fast, whatever maps are chosen | `infDist_orbit_le` |
+| **The chaos game**: with probability 1, the limit points of the run are exactly the points of A, whatever the starting point | `chaos_game` |
+| **The Sierpinski triangle**: started at the origin, the visited points fill out exactly the triangle, with probability 1 | `sierpinski_drawn` |
+| **Barnsley's fern**: the same, with the maps and probabilities of the notebook | `fern_drawn` |
+| Both fractals have area 0 | `volume_sierpinski`, `volume_fern` |
+| Independent choices with the given probabilities exist, so the results are not vacuous | `exists_randomChoices` |
+
+"Fill out exactly" means that the closure of the set of visited points is the fractal. The key step is that every finite list of maps is drawn infinitely often with probability 1 (`ae_word`), by the second Borel–Cantelli lemma.
+
 ## Notes on the proofs in the report
 
 - **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
@@ -284,6 +301,7 @@ Transience: for d ≥ 3 the function 1/√(|x|² + 40) never increases on averag
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
 | `CardShuffling.lean` | the top-to-random shuffle: E(T) = N · H_N, uniformity at T, mixing time |
 | `Polya.lean` | Pólya's theorem: the random walk on ℤ^d is recurrent exactly for d ≤ 2 |
+| `Fractals.lean` | Hutchinson's theorem and the chaos game, for the Sierpinski triangle and Barnsley's fern |
 | `Prophet.lean` | the prophet inequality |
 | `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |
 
