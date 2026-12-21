@@ -9,3 +9,5 @@ import SecretaryProblem.OddsSecretary
 import SecretaryProblem.Prophet
 import SecretaryProblem.ProphetTight
 import SecretaryProblem.OddsBound
+import SecretaryProblem.Monotone
+import SecretaryProblem.Postdoc
