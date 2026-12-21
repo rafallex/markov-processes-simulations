@@ -18,7 +18,7 @@ We used a Markov chain to work out when to stop in a sequence of randomly ordere
 
 ```
 markov-processes-simulations/
-├── lean/                               # Lean 4 proofs of the report's results (see lean/README.md)
+├── lean/                               # Lean 4 proofs of the report's results and extensions (see lean/README.md)
 ├── notebooks/
 │   ├── card_shuffling.ipynb            # mixing time for a top-to-random shuffle
 │   ├── random_walks_recurrence.ipynb   # Pólya recurrence of random walks in d dimensions

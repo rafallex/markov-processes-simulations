@@ -3,7 +3,7 @@ Copyright (c) 2026 Rafael Proença. All rights reserved.
 Released under MIT license as described in the file LICENSE.
 Authors: Rafael Proença
 -/
-import SecretaryProblem.Odds
+import SecretaryProblem.OddsBound
 import SecretaryProblem.Stopping
 
 /-!
@@ -23,6 +23,7 @@ before it. Then:
 * `secretary_of_odds` and `secretary_odds_rule`: **the secretary problem as a corollary.**
   No rule that decides from the candidates seen so far picks the best item with probability
   above `winProb n t*`, and the odds threshold rule reaches it.
+* `inv_e_le_secretary`: by Bruss's bound that probability is at least `1/e` for every `n`.
 
 `Stopping.lean` proves the stronger statement for rules that can see the whole relative
 order of the items seen so far. Here the rule sees only which items were candidates, which is
@@ -234,5 +235,15 @@ theorem secretary_odds_rule {n : ℕ} (hn : 1 ≤ n) :
         rw [← prob_comp_pattern]
         unfold prob
         rw [N_congr fun σ ↦ wins_pattern_iff _ σ]
+
+/-- Bruss's `1/e` bound applies to the secretary problem, whose first event is certain: the
+optimal rule wins with probability at least `1/e` for every `n ≥ 1`. (`Monotone.lean` proves
+the same bound from the monotonicity in `n`.) -/
+theorem inv_e_le_secretary {n : ℕ} (hn : 1 ≤ n) : Real.exp (-1) ≤ winProb n (tstar n) :=
+  calc Real.exp (-1) ≤ Odds.W candProb n (Odds.oddsThreshold candProb n) :=
+        Odds.exp_neg_one_le_W candProb_nonneg candProb_le_one (fun _ hk ↦ candProb_lt_one hk) hn
+          (.inl (by simp [candProb]))
+    _ = winProb n (Odds.oddsThreshold candProb n) := W_cand hn Odds.oddsThreshold_le
+    _ ≤ winProb n (tstar n) := winProb_le_tstar n _
 
 end Secretary
