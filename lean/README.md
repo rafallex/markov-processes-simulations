@@ -139,7 +139,14 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | By independence, E[payoff] = T · P(stop) + Σ_i P(no stop before i) · E[(X_i − T)⁺] | `integral_payoff` |
 | **Prophet inequality**: E[max X_i] ≤ 2 E[payoff] | `prophet_inequality` |
 
-The constant 2 is optimal (X_0 = 1, and X_1 = 1/ε with probability ε, else 0), but that example is not formalized.
+[`ProphetTight.lean`](SecretaryProblem/ProphetTight.lean) shows that the constant 2 cannot be improved. Take X_0 = 1, and X_1 = 1/ε with probability ε, else 0. The prophet gets 2 − ε, and every rule whose decision at step 0 cannot see X_1 gets exactly 1.
+
+| Result | Lean theorem |
+| --- | --- |
+| A family in which all variables but one are constant is independent | `iIndepFun_of_const` |
+| With X_0 = 1, a two-step rule whose decision is independent of X_1 earns P(D) + (1 − P(D)) E[X_1] | `integral_twoStep` |
+| In the example the prophet gets 2 − ε and every such rule gets 1 | `integral_prophet_tight`, `tight_rule` |
+| **The constant 2 is optimal**: for every c > 1/2 there are independent integrable rewards where no rule earns c · E[max] | `prophet_constant_optimal` |
 
 ## Notes on the proofs in the report
 
@@ -162,6 +169,7 @@ The constant 2 is optimal (X_0 = 1, and X_1 = 1/ε with probability ε, else 0),
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
 | `Prophet.lean` | the prophet inequality |
+| `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |
 
 ## License
 

@@ -26,7 +26,7 @@ is the threshold rule of Kleinberg and Weinberg (2012): stop at the first `Xᵢ 
 The proof: every `P(no stop before i)` is at least `1 - P(stop)`, and
 `E[max Xᵢ] - T ≤ E[(max Xᵢ - T)⁺] ≤ Σᵢ E[(Xᵢ - T)⁺]`. With `T = E[max Xᵢ]/2` both parts give
 at least `E[max Xᵢ]/2`. The constant `2` cannot be improved (take `X₀ = 1`, and `X₁ = 1/ε`
-with probability `ε`, else `0`); that example is not formalized here.
+with probability `ε`, else `0`); `ProphetTight.lean` proves this.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
