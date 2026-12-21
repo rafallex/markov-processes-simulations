@@ -15,3 +15,4 @@ import SecretaryProblem.RankReward
 import SecretaryProblem.BestOrWorst
 import SecretaryProblem.ExpectedRank
 import SecretaryProblem.CardShuffling
+import SecretaryProblem.Polya
