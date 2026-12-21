@@ -114,6 +114,15 @@ The file proves the full theorem, in the product model on outcomes `Fin n → Bo
 | **Odds theorem**: no stopping rule that cannot see the future beats the odds threshold rule | `prob_wins_le`, `odds_theorem` |
 | Its win probability, (Π_{j≥s\*}(1 − p_j))(Σ_{j≥s\*} r_j) | `odds_theorem_value` |
 
+### Bruss's 1/e lower bound ([`OddsBound.lean`](SecretaryProblem/OddsBound.lean))
+
+If the odds of all the events add up to at least 1, the odds rule wins with probability at least 1/e, whatever the individual p_k are (Bruss, 2003). The secretary problem's value tends to 1/e, so the constant cannot be improved. The proof uses 1 − p_k ≥ e^(−r_k) and e^y ≥ 1 + y. It assumes every p_k < 1; the secretary problem, with p_1 = 1, reaches 1/e in the limit instead (`Asymptotic.lean`).
+
+| Result | Lean theorem |
+| --- | --- |
+| Π_{j≥t}(1 − p_j) ≥ e^(−Σ_{j≥t} r_j) | `exp_neg_R_le_Q` |
+| **Bruss's bound**: if Σ r_k ≥ 1, the odds rule wins with probability ≥ 1/e | `exp_neg_one_le_W`, `prob_odds_rule_ge_inv_e` |
+
 ### The secretary problem as a corollary ([`OddsSecretary.lean`](SecretaryProblem/OddsSecretary.lean))
 
 The odds theorem gives the secretary problem back. Under a uniformly random ranking, the events "item k is a candidate" (better than every earlier item) are independent with probabilities 1/k, so the candidate pattern follows the odds model. There the odds are r_k = 1/(k − 1), their sum from s is the harmonic tail H(s), and the odds threshold rule wins with the report's probability (s/n) H(s).
@@ -167,6 +176,7 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | `Stopping.lean` | optimality over all rules that see the relative ranks |
 | `Asymptotic.lean` | the logarithm bounds, the limits and n = 100 |
 | `Odds.lean` | Bruss's odds theorem |
+| `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
 | `Prophet.lean` | the prophet inequality |
 | `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |

@@ -8,3 +8,4 @@ import SecretaryProblem.Odds
 import SecretaryProblem.OddsSecretary
 import SecretaryProblem.Prophet
 import SecretaryProblem.ProphetTight
+import SecretaryProblem.OddsBound
