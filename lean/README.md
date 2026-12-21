@@ -114,6 +114,19 @@ The file proves the full theorem, in the product model on outcomes `Fin n → Bo
 | **Odds theorem**: no stopping rule that cannot see the future beats the odds threshold rule | `prob_wins_le`, `odds_theorem` |
 | Its win probability, (Π_{j≥s\*}(1 − p_j))(Σ_{j≥s\*} r_j) | `odds_theorem_value` |
 
+### The secretary problem as a corollary ([`OddsSecretary.lean`](SecretaryProblem/OddsSecretary.lean))
+
+The odds theorem gives the secretary problem back. Under a uniformly random ranking, the events "item k is a candidate" (better than every earlier item) are independent with probabilities 1/k, so the candidate pattern follows the odds model. There the odds are r_k = 1/(k − 1), their sum from s is the harmonic tail H(s), and the odds threshold rule wins with the report's probability (s/n) H(s).
+
+| Result | Lean theorem |
+| --- | --- |
+| **Rényi's theorem**: the candidate events are independent, with P(item k is a candidate) = 1/k | `prob_pattern`, `prob_comp_pattern` |
+| A rule wins in the odds model exactly when it stops at the best item | `wins_pattern_iff` |
+| In this model the odds threshold rule's win probability is the report's (s/n) H(s) | `W_cand` |
+| **Corollary**: no rule that decides from the candidates seen so far beats the probability of Theorem 3.1, and the odds rule reaches it | `secretary_of_odds`, `secretary_odds_rule` |
+
+`Stopping.lean` proves the stronger result for rules that see the whole relative order of the items so far. The odds threshold and t\* can differ when a harmonic tail equals 1 exactly (n = 2), but both then win with the same probability.
+
 ## Notes on the proofs in the report
 
 - **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
@@ -133,6 +146,7 @@ The file proves the full theorem, in the product model on outcomes `Fin n → Bo
 | `Stopping.lean` | optimality over all rules that see the relative ranks |
 | `Asymptotic.lean` | the logarithm bounds, the limits and n = 100 |
 | `Odds.lean` | Bruss's odds theorem |
+| `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
 
 ## License
 
