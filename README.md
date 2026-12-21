@@ -18,7 +18,7 @@ We used a Markov chain to work out when to stop in a sequence of randomly ordere
 
 ```
 markov-processes-simulations/
-├── lean/                               # Lean 4 proofs: the report, extensions and card shuffling (see lean/README.md)
+├── lean/                               # Lean 4 proofs: the report, extensions, card shuffling, Pólya (see lean/README.md)
 ├── notebooks/
 │   ├── card_shuffling.ipynb            # mixing time for a top-to-random shuffle
 │   ├── random_walks_recurrence.ipynb   # Pólya recurrence of random walks in d dimensions
@@ -53,7 +53,7 @@ python exec_nb.py   # executes Simulation.ipynb and prints the per-cell executio
 ![Shuffle mixing time](figures/shuffle_mixing_time.png)
 *Shuffles needed to mix, for decks of 5 to 52 cards — the simulated mean (green) lands on the theoretical expectation N·H(N) (red dashed); 235.5 vs 236.0 for a full deck.*
 
-**`random_walks_recurrence.ipynb`** — symmetric random walks on ℤ^d for d = 1…100, estimating the return probability to the origin (10,000 steps × 1,000 trials per dimension) and comparing it with Pólya's theorem: recurrent for d ≤ 2, transient for d ≥ 3. In d = 3 the simulated return probability was 0.339 against the known 0.3405, and across all 100 dimensions the mean absolute error versus theory was 0.016. Includes 1D/2D/3D path visualisations.
+**`random_walks_recurrence.ipynb`** — symmetric random walks on ℤ^d for d = 1…100, estimating the return probability to the origin (10,000 steps × 1,000 trials per dimension) and comparing it with Pólya's theorem: recurrent for d ≤ 2, transient for d ≥ 3. In d = 3 the simulated return probability was 0.339 against the known 0.3405, and across all 100 dimensions the mean absolute error versus theory was 0.016. Includes 1D/2D/3D path visualisations. Pólya's theorem itself is proved in Lean in [`Polya.lean`](lean/SecretaryProblem/Polya.lean).
 
 ![Random-walk recurrence](figures/random_walk_recurrence.png)
 *Return probability versus dimension. Recurrent for d ≤ 2, transient for d ≥ 3; on the log scale the simulated estimate floors out once the true probability falls below what the finite trial count can resolve.*
