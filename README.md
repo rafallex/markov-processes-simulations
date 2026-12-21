@@ -53,10 +53,10 @@ python exec_nb.py   # executes Simulation.ipynb and prints the per-cell executio
 ![Shuffle mixing time](figures/shuffle_mixing_time.png)
 *Shuffles needed to mix, for decks of 5 to 52 cards — the simulated mean (green) lands on the theoretical expectation N·H(N) (red dashed); 235.5 vs 236.0 for a full deck.*
 
-**`random_walks_recurrence.ipynb`** — symmetric random walks on ℤ^d for d = 1…100, estimating the return probability to the origin (10,000 steps × 1,000 trials per dimension) and comparing it with Pólya's theorem: recurrent for d ≤ 2, transient for d ≥ 3. In d = 3 the simulated return probability was 0.339 against the known 0.3405, and across all 100 dimensions the mean absolute error versus theory was 0.016. Includes 1D/2D/3D path visualisations. Pólya's theorem itself is proved in Lean in [`Polya.lean`](lean/SecretaryProblem/Polya.lean).
+**`random_walks_recurrence.ipynb`** — symmetric random walks on ℤ^d for d = 1…100, estimating the return probability to the origin (10,000 steps × 1,000 trials per dimension) and comparing it with the exact values (Pólya's constants) and with Pólya's theorem: recurrent for d ≤ 2, transient for d ≥ 3. In d = 3 the simulated return probability was 0.339 against the known 0.3405, and across all 100 dimensions the mean absolute error versus theory was 0.005. About half of that comes from d = 2, where returns can take far longer than 10,000 steps. Includes 1D/2D/3D path visualisations. Pólya's theorem itself is proved in Lean in [`Polya.lean`](lean/SecretaryProblem/Polya.lean).
 
 ![Random-walk recurrence](figures/random_walk_recurrence.png)
-*Return probability versus dimension. Recurrent for d ≤ 2, transient for d ≥ 3; on the log scale the simulated estimate floors out once the true probability falls below what the finite trial count can resolve.*
+*Return probability versus dimension. Recurrent for d ≤ 2, transient for d ≥ 3, where the return probability falls slowly, close to 1/(2d) in high dimensions. The simulated values scatter around the exact curve because 1,000 trials give only a handful of returns when d is large.*
 
 **`markov_chain_and_ifs.ipynb`** — three short simulations:
 1. A 3-state Markov chain simulator (Python port of the course's MATLAB code). For the doubly-stochastic example matrix the visited-state frequencies (≈0.34 / 0.39 / 0.28 over 79 steps) sit around the uniform stationary distribution of 1/3 each.
