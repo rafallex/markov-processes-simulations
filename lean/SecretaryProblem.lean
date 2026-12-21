@@ -16,3 +16,4 @@ import SecretaryProblem.BestOrWorst
 import SecretaryProblem.ExpectedRank
 import SecretaryProblem.CardShuffling
 import SecretaryProblem.Polya
+import SecretaryProblem.Fractals
