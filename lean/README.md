@@ -98,6 +98,29 @@ The 1/e ≈ 37% in Remark 3.2 is the fraction t\*/n of items to observe. The rep
 | The absorbing win state W: after any number of steps W stays in W, and L never reaches W | `pow_absorbing` |
 | The threshold t\* maximizes the curve in Figure 1 | `win_after_steps_le_tstar`, `winProb_le_tstar` |
 
+## Beyond the report: the win probability decreases to 1/e ([`Monotone.lean`](SecretaryProblem/Monotone.lean))
+
+The limit 1/e is also a lower bound for every n, because the optimal win probability never increases with the number of items. The idea is to remove the worst of n + 1 items, which does not change whether the rule wins. That makes the win probability for n + 1 items a weighted average of two win probabilities for n items.
+
+| Result | Lean theorem |
+| --- | --- |
+| With threshold s, w(n+1, s) = (s/(n+1)) · w(n, s−1) + (1 − s/(n+1)) · w(n, s) | `winProb_succ` |
+| **Monotonicity**: v(1) never increases with n | `v_one_antitone` |
+| **1/e ≤ v(1) for every n ≥ 1** | `inv_e_le_v_one` |
+| The decrease is not strict: n = 2 and n = 3 both give 1/2 | `v_two`, `v_three` |
+
+## Beyond the report: picking the second best item ([`Postdoc.lean`](SecretaryProblem/Postdoc.lean))
+
+In the postdoc problem (Rose, 1982; Vanderbei) the goal is the *second* best item. The optimal rule rejects the first ⌊n/2⌋ items and then takes the first one that is second best so far. As in `Stopping.lean`, optimality is over all rules that see the relative ranks of the items so far.
+
+| Result | Lean theorem |
+| --- | --- |
+| An item that is second best so far at time t is second best overall with probability t(t−1)/(n(n−1)) | `N_second_of_rel2` |
+| For any other item at time t, that probability is at most t(n−t)/(n(n−1)) | `N_second_le` |
+| Threshold s ≥ 1 wins with probability s(n−s)/(n(n−1)) | `prob_postdocRule` |
+| **Postdoc problem**: threshold ⌊n/2⌋ wins with probability ⌊n/2⌋⌈n/2⌉/(n(n−1)), and no rule does better | `postdoc_optimal` |
+| That probability tends to 1/4, less than the 1/e for the best item | `tendsto_postdoc`, `quarter_lt_inv_e` |
+
 ## Beyond the report: Bruss's odds theorem ([`Odds.lean`](SecretaryProblem/Odds.lean))
 
 Bruss's odds theorem (2000) generalizes the secretary problem. There are n independent events, event k happens with probability p_k, and the goal is to stop on the last one that happens. Sum the odds r_k = p_k/(1 − p_k) from the end, and stop at the first event from the last index s\* where that sum reaches 1. The secretary problem is the case p_k = 1/k (item k is the best so far).
@@ -116,12 +139,15 @@ The file proves the full theorem, in the product model on outcomes `Fin n → Bo
 
 ### Bruss's 1/e lower bound ([`OddsBound.lean`](SecretaryProblem/OddsBound.lean))
 
-If the odds of all the events add up to at least 1, the odds rule wins with probability at least 1/e, whatever the individual p_k are (Bruss, 2003). The secretary problem's value tends to 1/e, so the constant cannot be improved. The proof uses 1 − p_k ≥ e^(−r_k) and e^y ≥ 1 + y. It assumes every p_k < 1; the secretary problem, with p_1 = 1, reaches 1/e in the limit instead (`Asymptotic.lean`).
+If the odds of all the events add up to at least 1, or the first event is certain, the odds rule wins with probability at least 1/e, whatever the individual p_k are (Bruss, 2003). The secretary problem is the case p_1 = 1. The proof uses 1 − p_k ≥ e^(−r_k) and e^y ≥ 1 + y.
+
+The constant cannot be improved, even when no event is certain: with m + 1 events of probability 1/(m + 1), the best win probability is (1 + 1/m)^(−m), which tends to 1/e.
 
 | Result | Lean theorem |
 | --- | --- |
 | Π_{j≥t}(1 − p_j) ≥ e^(−Σ_{j≥t} r_j) | `exp_neg_R_le_Q` |
-| **Bruss's bound**: if Σ r_k ≥ 1, the odds rule wins with probability ≥ 1/e | `exp_neg_one_le_W`, `prob_odds_rule_ge_inv_e` |
+| **Bruss's bound**: if Σ r_k ≥ 1 or p_1 = 1, the odds rule wins with probability ≥ 1/e | `exp_neg_one_le_W`, `prob_odds_rule_ge_inv_e` |
+| **The constant 1/e is optimal**: for every c > 1/e there are events with p_k < 1 and Σ r_k ≥ 1 where every rule wins with probability < c | `inv_e_optimal` |
 
 ### The secretary problem as a corollary ([`OddsSecretary.lean`](SecretaryProblem/OddsSecretary.lean))
 
@@ -133,6 +159,7 @@ The odds theorem gives the secretary problem back. Under a uniformly random rank
 | A rule wins in the odds model exactly when it stops at the best item | `wins_pattern_iff` |
 | In this model the odds threshold rule's win probability is the report's (s/n) H(s) | `W_cand` |
 | **Corollary**: no rule that decides from the candidates seen so far beats the probability of Theorem 3.1, and the odds rule reaches it | `secretary_of_odds`, `secretary_odds_rule` |
+| Bruss's bound applied to it: the optimal rule wins with probability ≥ 1/e for every n | `inv_e_le_secretary` |
 
 `Stopping.lean` proves the stronger result for rules that see the whole relative order of the items so far. The odds threshold and t\* can differ when a harmonic tail equals 1 exactly (n = 2), but both then win with the same probability.
 
@@ -175,8 +202,10 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | `Permutations.lean` | uniform rankings, Eq (1)–(4), the Markov property |
 | `Stopping.lean` | optimality over all rules that see the relative ranks |
 | `Asymptotic.lean` | the logarithm bounds, the limits and n = 100 |
+| `Monotone.lean` | the win probability never increases with n, so it is at least 1/e |
+| `Postdoc.lean` | the postdoc problem: picking the second best item |
 | `Odds.lean` | Bruss's odds theorem |
-| `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem |
+| `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem, and its optimality |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
 | `Prophet.lean` | the prophet inequality |
 | `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |

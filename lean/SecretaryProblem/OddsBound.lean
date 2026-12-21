@@ -9,22 +9,26 @@ import SecretaryProblem.Odds
 # Bruss's `1/e` lower bound for the odds theorem
 
 If the odds of all the events add up to at least `1`, the odds rule wins with probability at
-least `1/e`, whatever the individual probabilities are (Bruss, 2003). The secretary
-problem's value tends to `1/e`, so the constant cannot be improved.
+least `1/e`, whatever the individual probabilities are (Bruss, 2003). The same holds when the
+first event is certain, as in the secretary problem, and the constant cannot be improved.
 
 * `exp_neg_r_le`: `e^{-r_k} ≤ 1 - p_k`, from `1 + r ≤ e^r`;
 * `exp_neg_R_le_Q`: so `e^{-R(t)} ≤ Q(t)`;
-* `exp_neg_one_le_W`: with `s` the odds threshold and `R' = R(s + 1) < 1 ≤ r_s + R'`, the win
-  probability is `Q(s + 1) (r_s + R') / (1 + r_s) ≥ e^{-R'} / (2 - R') ≥ 1/e`;
+* `exp_neg_one_le_W_of_crossing`: if `R' = R(s + 1) ≤ 1 ≤ r_s + R'`, the win probability with
+  threshold `s` is `Q(s + 1) (r_s + R') / (1 + r_s) ≥ 1/e`, because
+  `Q(s + 1) ≥ e^{-R'} ≥ (2 - R')/e`;
+* `exp_neg_one_le_W`: the odds threshold is such a crossing point, or else event `0` is
+  certain and stopping there wins with probability `Q(1) ≥ e^{-R(1)} > 1/e`;
 * `prob_odds_rule_ge_inv_e`: the same bound for the odds rule's win probability, which by
-  `odds_theorem` is the best any rule can do.
+  `odds_theorem` is the best any rule can do;
+* `inv_e_optimal`: with `m + 1` events of probability `1/(m + 1)` the best win probability is
+  `(1 + 1/m)^{-m}`, which tends to `1/e`. So no constant above `1/e` works.
 
-The bound needs every `p_k < 1`. (The secretary problem has `p_0 = 1`; its value tends to
-`1/e`, which `Asymptotic.lean` proves.) Without `Σ r_k ≥ 1` the bound fails: for small
-`p_k` the win probability is close to `R e^{-R}`.
+Without `Σ r_k ≥ 1` or a certain event the bound fails: for small `p_k` the win probability is
+close to `R e^{-R}`.
 -/
 
-open Finset
+open Finset Filter Topology
 
 namespace Secretary.Odds
 
@@ -50,28 +54,21 @@ lemma exp_neg_r_le {k : ℕ} (hlt : p k < 1) : Real.exp (-r p k) ≤ 1 - p k := 
     _ = 1 - p k := by rw [hE, one_mul]
 
 /-- `e^{-R(t)} ≤ Q(t)`. -/
-lemma exp_neg_R_le_Q (hlt : ∀ k, p k < 1) (t : ℕ) : Real.exp (-R p n t) ≤ Q p n t := by
+lemma exp_neg_R_le_Q {t : ℕ} (hlt : ∀ k, t ≤ k → p k < 1) : Real.exp (-R p n t) ≤ Q p n t := by
   unfold Q R
   rw [← sum_neg_distrib, Real.exp_sum]
-  exact Finset.prod_le_prod₀ (fun j _ ↦ (Real.exp_pos _).le) fun j _ ↦ exp_neg_r_le (hlt j)
+  exact Finset.prod_le_prod₀ (fun j _ ↦ (Real.exp_pos _).le)
+    fun j hj ↦ exp_neg_r_le (hlt j (mem_Ico.mp hj).1)
 
-/-- **Bruss's bound.** If the odds add up to at least `1`, the odds threshold rule wins with
-probability at least `1/e`. -/
-theorem exp_neg_one_le_W (h0 : ∀ k, 0 ≤ p k) (hlt : ∀ k, p k < 1) (hR : 1 ≤ R p n 0) :
-    Real.exp (-1) ≤ W p n (oddsThreshold p n) := by
-  have h1 : ∀ k, p k ≤ 1 := fun k ↦ (hlt k).le
-  set s := oddsThreshold p n with hs
-  have hRs : 1 ≤ R p n s := Nat.findGreatest_spec (P := fun s ↦ 1 ≤ R p n s) (Nat.zero_le n) hR
-  have hsn : s < n := by
-    by_contra h
-    have : R p n s = 0 := by simp [R, Ico_eq_empty_of_le (not_lt.mp h)]
-    linarith
-  have hR' : R p n (s + 1) < 1 :=
-    not_le.mp (Nat.findGreatest_is_greatest (Nat.lt_succ_self s) (by omega))
+/-- The bound at a crossing point: if `R(s + 1) ≤ 1 ≤ R(s)` and no event from `s` on is
+certain, the threshold `s` wins with probability at least `1/e`. -/
+theorem exp_neg_one_le_W_of_crossing (h0 : ∀ k, 0 ≤ p k) (h1 : ∀ k, p k ≤ 1) {s : ℕ}
+    (hlt : ∀ k, s ≤ k → p k < 1) (hsn : s < n) (hRs : 1 ≤ R p n s) (hR' : R p n (s + 1) ≤ 1) :
+    Real.exp (-1) ≤ W p n s := by
   have hb0 : 0 ≤ R p n (s + 1) := sum_nonneg fun j _ ↦ r_nonneg h0 h1 j
   have ha0 : 0 ≤ r p s := r_nonneg h0 h1 s
   have hab1 : 1 ≤ r p s + R p n (s + 1) := by rwa [← R_succ hsn]
-  have hq := exp_neg_R_le_Q (n := n) hlt (s + 1)
+  have hq := exp_neg_R_le_Q (n := n) (t := s + 1) fun j hj ↦ hlt j (by omega)
   -- `e^{-R'} ≥ e^{-1} (2 - R')`, from `e^y ≥ 1 + y` at `y = 1 - R'`.
   have hq2 : Real.exp (-1) * (2 - R p n (s + 1)) ≤ Q p n (s + 1) := by
     have he : Real.exp (-R p n (s + 1)) = Real.exp (-1) * Real.exp (1 - R p n (s + 1)) := by
@@ -93,22 +90,128 @@ theorem exp_neg_one_le_W (h0 : ∀ k, 0 ≤ p k) (hlt : ∀ k, p k < 1) (hR : 1 
       _ = (Real.exp (-1) * (2 - R p n (s + 1))) * (r p s + R p n (s + 1)) := by ring
       _ ≤ Q p n (s + 1) * (r p s + R p n (s + 1)) :=
           mul_le_mul_of_nonneg_right hq2 (by linarith)
-  have hP : 0 ≤ 1 - p s := by linarith [hlt s]
+  have hP : 0 ≤ 1 - p s := by linarith [hlt s le_rfl]
   calc Real.exp (-1) = Real.exp (-1) * ((1 - p s) * (1 + r p s)) := by
-        rw [one_sub_mul_one_add_r (hlt s), mul_one]
+        rw [one_sub_mul_one_add_r (hlt s le_rfl), mul_one]
     _ = (1 - p s) * (Real.exp (-1) * (1 + r p s)) := by ring
     _ ≤ (1 - p s) * (Q p n (s + 1) * (r p s + R p n (s + 1))) :=
         mul_le_mul_of_nonneg_left k1 hP
     _ = W p n s := by
-        rw [W_eq_Q_mul_R fun j _ ↦ hlt j, Q_succ hsn, R_succ hsn]
+        rw [W_eq_Q_mul_R fun j hj ↦ hlt j (mem_Ico.mp hj).1, Q_succ hsn, R_succ hsn]
         ring
 
+/-- **Bruss's bound.** Suppose the odds add up to at least `1`, or event `0` is certain (its
+odds are then infinite, which `r` does not record). Then the odds threshold rule wins with
+probability at least `1/e`. -/
+theorem exp_neg_one_le_W (h0 : ∀ k, 0 ≤ p k) (h1 : ∀ k, p k ≤ 1) (hlt : ∀ k, 1 ≤ k → p k < 1)
+    (hn : 1 ≤ n) (hR : p 0 = 1 ∨ 1 ≤ R p n 0) :
+    Real.exp (-1) ≤ W p n (oddsThreshold p n) := by
+  by_cases hc : p 0 = 1 ∧ R p n 1 < 1
+  · -- Event `0` is certain and the rest is unlikely: stopping at once is already good enough.
+    refine le_trans ?_ (W_le_W_oddsThreshold h0 h1 hlt 0)
+    rw [W_succ (by omega), hc.1, one_mul, sub_self, zero_mul, add_zero]
+    exact (Real.exp_le_exp.mpr (by linarith [hc.2])).trans (exp_neg_R_le_Q hlt)
+  · obtain ⟨m, hmn, hm, hltm⟩ : ∃ m ≤ n, 1 ≤ R p n m ∧ ∀ k, m ≤ k → p k < 1 := by
+      by_cases hp : p 0 = 1
+      · exact ⟨1, hn, not_lt.mp fun h ↦ hc ⟨hp, h⟩, hlt⟩
+      · refine ⟨0, Nat.zero_le n, hR.resolve_left hp, fun k _ ↦ ?_⟩
+        rcases Nat.eq_zero_or_pos k with rfl | hk
+        · exact lt_of_le_of_ne (h1 0) hp
+        · exact hlt k hk
+    have hms : m ≤ oddsThreshold p n := Nat.le_findGreatest hmn hm
+    have hRs : 1 ≤ R p n (oddsThreshold p n) :=
+      Nat.findGreatest_spec (P := fun s ↦ 1 ≤ R p n s) hmn hm
+    have hsn : oddsThreshold p n < n := by
+      by_contra h
+      have : R p n (oddsThreshold p n) = 0 := by simp [R, Ico_eq_empty_of_le (not_lt.mp h)]
+      linarith
+    refine exp_neg_one_le_W_of_crossing h0 h1 (fun k hk ↦ hltm k (hms.trans hk)) hsn hRs ?_
+    exact (not_le.mp (Nat.findGreatest_is_greatest (P := fun s ↦ 1 ≤ R p n s)
+      (Nat.lt_succ_self _) hsn)).le
+
 /-- The odds rule, which no rule beats (`odds_theorem`), wins with probability at least
-`1/e` when the odds add up to at least `1`. -/
-theorem prob_odds_rule_ge_inv_e (h0 : ∀ k, 0 ≤ p k) (hlt : ∀ k, p k < 1)
-    (hR : 1 ≤ R p n 0) :
+`1/e` when the odds add up to at least `1` or event `0` is certain. -/
+theorem prob_odds_rule_ge_inv_e (h0 : ∀ k, 0 ≤ p k) (h1 : ∀ k, p k ≤ 1)
+    (hlt : ∀ k, 1 ≤ k → p k < 1) (hn : 1 ≤ n) (hR : p 0 = 1 ∨ 1 ≤ R p n 0) :
     Real.exp (-1) ≤ prob p n (Wins (thresholdRule n (oddsThreshold p n))) := by
   rw [prob_congr fun _ ↦ wins_thresholdRule_iff, prob_winThreshold]
-  exact exp_neg_one_le_W h0 hlt hR
+  exact exp_neg_one_le_W h0 h1 hlt hn hR
+
+/-! ### The constant `1/e` is optimal -/
+
+section Sharp
+
+variable {m : ℕ}
+
+/-- `m + 1` events, each with probability `1/(m + 1)`, so that each has odds `1/m`. -/
+noncomputable def unif (m : ℕ) : ℕ → ℝ := fun _ ↦ 1 / (m + 1)
+
+lemma unif_nonneg (k : ℕ) : 0 ≤ unif m k := by unfold unif; positivity
+
+lemma unif_lt_one (hm : 1 ≤ m) (k : ℕ) : unif m k < 1 := by
+  have : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  unfold unif
+  rw [div_lt_one (by positivity)]
+  linarith
+
+lemma R_unif (hm : 1 ≤ m) {s : ℕ} (hs : s ≤ m + 1) :
+    R (unif m) (m + 1) s = ((m : ℝ) + 1 - s) / m := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hr : ∀ j, r (unif m) j = 1 / m := fun j ↦ by
+    unfold r unif
+    have : (1 : ℝ) - 1 / (m + 1) = m / (m + 1) := by field_simp; ring
+    rw [this]
+    field_simp
+  unfold R
+  rw [sum_congr rfl fun j _ ↦ hr j, sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hs]
+  push_cast
+  ring
+
+lemma oddsThreshold_unif (hm : 1 ≤ m) : oddsThreshold (unif m) (m + 1) = 1 := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  unfold oddsThreshold
+  rw [Nat.findGreatest_eq_iff]
+  refine ⟨by omega, fun _ ↦ ?_, fun k hk hkn ↦ ?_⟩
+  · rw [R_unif hm (by omega), le_div_iff₀ hm0]
+    push_cast; linarith
+  · rw [R_unif hm hkn, le_div_iff₀ hm0]
+    have : (2 : ℝ) ≤ k := by exact_mod_cast hk
+    linarith
+
+/-- With `m + 1` events of probability `1/(m + 1)`, the best win probability is
+`((1 + 1/m)^m)⁻¹`. -/
+lemma W_unif (hm : 1 ≤ m) :
+    W (unif m) (m + 1) (oddsThreshold (unif m) (m + 1)) = ((1 + 1 / (m : ℝ)) ^ m)⁻¹ := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hR : R (unif m) (m + 1) 1 = 1 := by
+    rw [R_unif hm (by omega)]
+    push_cast
+    rw [add_sub_cancel_right, div_self hm0.ne']
+  rw [oddsThreshold_unif hm, W_eq_Q_mul_R fun j _ ↦ unif_lt_one hm j, hR, mul_one, ← inv_pow]
+  unfold Q unif
+  rw [prod_const, Nat.card_Ico, Nat.add_sub_cancel]
+  congr 1
+  field_simp
+  ring
+
+/-- **The constant `1/e` is optimal.** For every `c > 1/e` there are independent events, none
+certain and with odds adding up to at least `1`, for which every rule wins with probability
+less than `c`. -/
+theorem inv_e_optimal {c : ℝ} (hc : Real.exp (-1) < c) :
+    ∃ (n : ℕ) (p : ℕ → ℝ), (∀ k, 0 ≤ p k) ∧ (∀ k, p k < 1) ∧ 1 ≤ R p n 0 ∧
+      ∀ rule : StopRule n, Adapted rule → prob p n (Wins rule) < c := by
+  have hlim : Tendsto (fun m : ℕ ↦ ((1 + 1 / (m : ℝ)) ^ m)⁻¹) atTop (𝓝 (Real.exp (-1))) := by
+    rw [Real.exp_neg]
+    exact (Real.tendsto_one_add_div_pow_exp 1).inv₀ (Real.exp_pos 1).ne'
+  obtain ⟨m, hmc, hm⟩ := ((hlim.eventually_lt_const hc).and (eventually_ge_atTop 1)).exists
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  refine ⟨m + 1, unif m, unif_nonneg, unif_lt_one hm, ?_, fun rule hrule ↦ ?_⟩
+  · rw [R_unif hm (by omega), le_div_iff₀ hm0]
+    push_cast; linarith
+  · refine (prob_wins_le (m + 1) (unif m) unif_nonneg (fun k ↦ (unif_lt_one hm k).le)
+      (fun k _ ↦ unif_lt_one hm k) rule hrule).trans_lt ?_
+    rwa [W_unif hm]
+
+end Sharp
 
 end Secretary.Odds
