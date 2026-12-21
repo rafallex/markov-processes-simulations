@@ -121,6 +121,29 @@ In the postdoc problem (Rose, 1982; Vanderbei) the goal is the *second* best ite
 | **Postdoc problem**: threshold ⌊n/2⌋ wins with probability ⌊n/2⌋⌈n/2⌉/(n(n−1)), and no rule does better | `postdoc_optimal` |
 | That probability tends to 1/4, less than the 1/e for the best item | `tendsto_postdoc`, `quarter_lt_inv_e` |
 
+## Beyond the report: any reward for the final rank ([`RankReward.lean`](SecretaryProblem/RankReward.lean))
+
+Picking the best item or the second best item are cases of one problem: stop at an item and get a reward q(r) that depends only on its rank r among all n items (here r = 0 is the best). This file solves it for every function q. When k items have been rejected, the relative rank of the next one is uniform on 0, …, k and independent of the past, so the optimal value follows from a recursion: take the better of stopping (`pay`) and going on (`val`).
+
+| Result | Lean theorem |
+| --- | --- |
+| The next relative rank is uniform and independent of everything seen before | `E_local_mul_relRank` |
+| The expected reward of an item depends on the past only through its relative rank | `E_local_mul_rk` |
+| **Optimal stopping for any rank reward**: `optRule q n` earns `val q n 0` on average, and no rule that sees the relative ranks earns more | `rank_optimal` |
+| q = 1 at the best item gives the secretary problem, with value v(1) | `E_reward_best`, `val_best` |
+| q = 1 at the second best item gives the postdoc problem | `E_reward_second`, `val_second` |
+
+### The best or the worst item ([`BestOrWorst.lean`](SecretaryProblem/BestOrWorst.lean))
+
+With q = 1 for the best and for the worst item (Bayón, Fortuny Ayuso, Grau, Oller-Marcén and Ruiz, 2018), the recursion has a closed form. No new counting of permutations is needed.
+
+| Result | Lean theorem |
+| --- | --- |
+| An item that is the best or worst of the first m ≥ 2 items stays so with probability m/n | `pay_extreme` |
+| **Best-or-worst problem**: the optimal win probability is 2⌊n/2⌋⌈n/2⌉/(n(n−1)) | `best_or_worst_optimal`, `val_extreme` |
+| That is exactly twice the optimal probability for the second best item | `val_extreme_eq_two_mul` |
+| It tends to 1/2 | `tendsto_extreme` |
+
 ## Beyond the report: Bruss's odds theorem ([`Odds.lean`](SecretaryProblem/Odds.lean))
 
 Bruss's odds theorem (2000) generalizes the secretary problem. There are n independent events, event k happens with probability p_k, and the goal is to stop on the last one that happens. Sum the odds r_k = p_k/(1 − p_k) from the end, and stop at the first event from the last index s\* where that sum reaches 1. The secretary problem is the case p_k = 1/k (item k is the best so far).
@@ -204,6 +227,8 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | `Asymptotic.lean` | the logarithm bounds, the limits and n = 100 |
 | `Monotone.lean` | the win probability never increases with n, so it is at least 1/e |
 | `Postdoc.lean` | the postdoc problem: picking the second best item |
+| `RankReward.lean` | optimal stopping for any reward that depends on the final rank |
+| `BestOrWorst.lean` | picking the best or the worst item |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem, and its optimality |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |

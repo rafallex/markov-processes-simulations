@@ -11,3 +11,5 @@ import SecretaryProblem.ProphetTight
 import SecretaryProblem.OddsBound
 import SecretaryProblem.Monotone
 import SecretaryProblem.Postdoc
+import SecretaryProblem.RankReward
+import SecretaryProblem.BestOrWorst
