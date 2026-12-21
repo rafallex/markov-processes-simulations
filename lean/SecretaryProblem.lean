@@ -6,3 +6,4 @@ import SecretaryProblem.Stopping
 import SecretaryProblem.Asymptotic
 import SecretaryProblem.Odds
 import SecretaryProblem.OddsSecretary
+import SecretaryProblem.Prophet

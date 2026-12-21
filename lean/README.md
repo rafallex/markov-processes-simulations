@@ -127,6 +127,20 @@ The odds theorem gives the secretary problem back. Under a uniformly random rank
 
 `Stopping.lean` proves the stronger result for rules that see the whole relative order of the items so far. The odds threshold and t\* can differ when a harmonic tail equals 1 exactly (n = 2), but both then win with the same probability.
 
+## Beyond the report: the prophet inequality ([`Prophet.lean`](SecretaryProblem/Prophet.lean))
+
+A gambler sees independent rewards X_0, …, X_n one at a time and may stop once, keeping the current reward. A prophet who sees them all in advance gets E[max X_i]. The prophet inequality (Krengel, Sucheston and Garling, 1977) says a single threshold already guarantees half of that: stop at the first X_i ≥ T with T = E[max X_i]/2 (Kleinberg and Weinberg's threshold).
+
+Unlike the other files, this one uses Mathlib's general probability theory: any probability space and any independent (`iIndepFun`) integrable real random variables. The rule gets 0 if no reward reaches T.
+
+| Result | Lean theorem |
+| --- | --- |
+| The payoff splits as T · 1{stop} + Σ_i 1{no stop before i} (X_i − T)⁺ | `payoff_eq` |
+| By independence, E[payoff] = T · P(stop) + Σ_i P(no stop before i) · E[(X_i − T)⁺] | `integral_payoff` |
+| **Prophet inequality**: E[max X_i] ≤ 2 E[payoff] | `prophet_inequality` |
+
+The constant 2 is optimal (X_0 = 1, and X_1 = 1/ε with probability ε, else 0), but that example is not formalized.
+
 ## Notes on the proofs in the report
 
 - **First induction step.** The proof of Theorem 3.1 states v(n−1) = f(n−1) "if n ≥ 3". The formal proof (`v_pred`) only needs n ≥ 2.
@@ -147,6 +161,7 @@ The odds theorem gives the secretary problem back. Under a uniformly random rank
 | `Asymptotic.lean` | the logarithm bounds, the limits and n = 100 |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
+| `Prophet.lean` | the prophet inequality |
 
 ## License
 
