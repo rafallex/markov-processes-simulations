@@ -108,8 +108,8 @@ lemma gap_eq_zero (q : ℕ → ℝ) {n : ℕ}
     · exact (mul_eq_zero.mp h1).resolve_left (by positivity)
     · cases d with
       | zero => exact term_last q k r
-      | succ d => exact term_eq_zero (ih (k + 1) (by omega))
-          (h d k r (by omega) (mem_range.mp hr))
+      | succ d =>
+        exact term_eq_zero (ih (k + 1) (by omega)) (h d k r (by omega) (mem_range.mp hr))
 
 /-- The value of knowing the place is positive exactly if this can reverse a decision. -/
 theorem gap_pos_iff (K N : ℕ) : 0 < gap (only K) (K + N + 2) 0 ↔
