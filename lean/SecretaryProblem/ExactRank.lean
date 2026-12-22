@@ -31,8 +31,9 @@ range.
 
 The method starts from the comparison in their proof: add a worthless item at a random place, and
 let one player know this place and the other not. (They add a worst item; here it is a new best
-item.) `gap` measures what it is worth to know this place. It satisfies a recursion (`gap_succ`) in which every term is nonnegative, and a
-term is positive when the place of the new item decides whether to stop.
+item.) `gap` measures what it is worth to know this place. It satisfies a recursion (`gap_succ`)
+in which every term is nonnegative, and a term is positive when the place of the new item decides
+whether to stop.
 -/
 
 open Finset Equiv
