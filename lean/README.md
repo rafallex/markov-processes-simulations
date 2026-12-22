@@ -191,6 +191,18 @@ For k = 1 a tie forces a sum of consecutive reciprocals 1/a + … + 1/b to be 1,
 
 Much of this builds on earlier work. Bruss ([2019](https://arxiv.org/abs/1905.05611), Theorem 5.1) proved the case k = 1 with the same argument about powers of 2. The case k = 2 follows from the known formula for p(2, n), and Bayón et al. ([2018](https://arxiv.org/abs/1706.07185)) note the same ties for picking the best or the worst item. For k = 3 the optimal rule, with its threshold at 1/2, is due to Lin, Hsiau and Yao ([2019](https://arxiv.org/abs/1701.00052)); the list of ties is derived here. The fact about reciprocals is a special case of a theorem of Erdős and Niven (1946). For k ≥ 4 the full list of ties is open.
 
+### An exact criterion for ties ([`TieCriterion.lean`](SecretaryProblem/TieCriterion.lean))
+
+For every 1 ≤ k ≤ n, this file says exactly when the two inequalities are strict. At item j with relative rank r, compare the chance of winning by stopping, a quotient of binomial coefficients (`stopChance`), with the chance of winning by going on (`goOn`).
+
+| Result | Lean theorem |
+| --- | --- |
+| **p(k + 1, n + 1) < p(k, n)** if and only if, at some item, knowing whether an added best item has already come would reverse the decision | `bestProb_diag_lt_iff` |
+| **p(k, n + 1) < p(k, n)** if and only if the same holds for an added worst item | `bestProb_succ_lt_iff` |
+| The value of going on satisfies the usual backward recursion | `goOn_pred`, `goOn_last` |
+
+Reversing the decision means that one choice is strictly better if the added item has come, and the other is strictly better if it has not. The proof uses that the terms of the recursion for the value of this knowledge are minima of nonnegative numbers (`term_eq_min`). The criterion needs the values for n items only, but it does not list the ties for k ≥ 4, which is still open.
+
 ### The cube-root law ([`CubeRoot.lean`](SecretaryProblem/CubeRoot.lean))
 
 For middle ranks p(k, n) tends to zero. Móri (1988) found the rate: a constant times (k(n − k)/n)^(−1/3) when k and n − k both tend to infinity. This file proves bounds of that order with explicit constants, for every n. Below, v = k(n + 1 − k)/(n + 1).
@@ -387,6 +399,7 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `ExpectedRank.lean` | the optimal expected rank is at most 4 for every n |
 | `ExactRank.lean` | picking the k-th best item: when the chance strictly drops with n and k |
 | `Ties.lean` | all ties between n and n + 1 items for the three best ranks |
+| `TieCriterion.lean` | when exactly the chance strictly drops: a criterion for every k and n |
 | `CubeRoot.lean` | the cube-root law for picking the k-th best item, with explicit constants |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e bound and the sharp finite bound of Allaart and Islas |

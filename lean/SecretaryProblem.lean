@@ -16,6 +16,7 @@ import SecretaryProblem.BestOrWorst
 import SecretaryProblem.ExpectedRank
 import SecretaryProblem.ExactRank
 import SecretaryProblem.Ties
+import SecretaryProblem.TieCriterion
 import SecretaryProblem.CubeRoot
 import SecretaryProblem.MiddleThreshold
 import SecretaryProblem.CardShuffling
