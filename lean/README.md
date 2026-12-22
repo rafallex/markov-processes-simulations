@@ -174,7 +174,20 @@ Let p(k, n) be the best chance of stopping exactly at the k-th best of n items, 
 | For 1 ≤ k ≤ n, p(k, n + 1) < p(k, n) if (k − 1)(k − 2) > 2(n − 2) | `bestProb_succ_lt` |
 | For 1 ≤ k ≤ n, p(k + 1, n + 1) < p(k, n) if (n − k)(n − k − 1) > 2(n − 2) | `bestProb_diag_lt` |
 
-The proof adds a worthless new best item at a random place and measures what it is worth to know that place (`gap_succ`). The full list of ties is open.
+The proof adds a worthless new best item at a random place and measures what it is worth to know that place (`gap_succ`).
+
+### All ties for the three best ranks ([`Ties.lean`](SecretaryProblem/Ties.lean))
+
+When exactly is p(k, n + 1) = p(k, n)? For k ≤ 3 this file gives the complete answer.
+
+| Result | Lean theorem |
+| --- | --- |
+| The best item: only for n = 2 | `bestProb_one_eq_iff` |
+| The second best item: exactly for odd n | `bestProb_two_eq_iff` |
+| **The third best item**: only for n = 4 | `bestProb_three_eq_iff` |
+| p(k + 1, n + 1) = p(k, n) exactly if p(j, n + 1) = p(j, n) for j = n + 1 − k | `bestProb_diag_eq_iff` |
+
+For k = 1 a tie forces a sum of consecutive reciprocals 1/a + … + 1/b to be 1, and for k = 3 it forces such a sum to be 1/2. A power of 2 always survives in the denominator, so only 1/1 and 1/2 themselves are possible (`H_ne_one`, `H_ne_half`). For k ≥ 4 the full list of ties is open.
 
 ### The cube-root law ([`CubeRoot.lean`](SecretaryProblem/CubeRoot.lean))
 
@@ -371,6 +384,7 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `BestOrWorst.lean` | picking the best or the worst item |
 | `ExpectedRank.lean` | the optimal expected rank is at most 4 for every n |
 | `ExactRank.lean` | picking the k-th best item: when the chance strictly drops with n and k |
+| `Ties.lean` | all ties between n and n + 1 items for the three best ranks |
 | `CubeRoot.lean` | the cube-root law for picking the k-th best item, with explicit constants |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e bound and the sharp finite bound of Allaart and Islas |
