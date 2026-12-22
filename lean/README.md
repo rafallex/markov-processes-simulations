@@ -214,6 +214,27 @@ The constant cannot be improved, even when no event is certain: with m + 1 event
 | **Bruss's bound**: if Σ r_k ≥ 1 or p_1 = 1, the odds rule wins with probability ≥ 1/e | `exp_neg_one_le_W`, `prob_odds_rule_ge_inv_e` |
 | **The constant 1/e is optimal**: for every c > 1/e there are events with p_k < 1 and Σ r_k ≥ 1 where every rule wins with probability < c | `inv_e_optimal` |
 
+### The sharp bound when total odds are at least one
+
+For n independent trials with total odds at least one, the smallest possible optimal win probability is **(n/(n + 1))ⁿ**. This is [Allaart and Islas, Theorem 2.2](https://arxiv.org/abs/1511.02211). The Lean proof also covers a certain first trial, as in the secretary problem.
+
+Sum the odds backward until they first reach one, at trial s. Write b for the sum strictly after s and Q for the probability of no successes after s. Starting at s wins with probability
+
+$$W_s = Q\big[p_s + (1-p_s)b\big].$$
+
+Since b < 1, reducing the success probability at s can only reduce this value. Reduce its odds to 1 − b, just enough to bring the sum to one. The resulting win probability is Q/(2 − b). This argument also works when p_s = 1.
+
+The reciprocal (2 − b)/Q is a product of n factors. Use 1 before s, 2 − b at s, and 1 + r_j after s. Their sum is n + 1, so AM–GM bounds the product by (1 + 1/n)ⁿ. Taking reciprocals gives the result.
+
+Equal probabilities p_k = 1/(n + 1) attain the bound. Each trial contributes odds 1/n, so the optimal rule takes the first success. For three trials it wins with probability 3 × (1/4) × (3/4)² = 27/64, about 42.2%. The minimum approaches 1/e as n grows.
+
+| Result in [`OddsBound.lean`](SecretaryProblem/OddsBound.lean) | Lean theorem |
+|---|---|
+| Sharp lower bound when Σ r_k ≥ 1 | `finite_odds_bound` |
+| Bound on W allowing a certain first trial | `finite_odds_bound_W` |
+| Tail odds and optimal starting index for equal probabilities | `unif_tail_odds`, `unif_threshold_at_one` |
+| Equal probabilities attain the bound | `unif_value` |
+
 ### The secretary problem as a corollary ([`OddsSecretary.lean`](SecretaryProblem/OddsSecretary.lean))
 
 The odds theorem gives the secretary problem back. Under a uniformly random ranking, the events "item k is a candidate" (better than every earlier item) are independent with probabilities 1/k, so the candidate pattern follows the odds model. There the odds are r_k = 1/(k − 1), their sum from s is the harmonic tail H(s), and the odds threshold rule wins with the report's probability (s/n) H(s).
@@ -224,6 +245,7 @@ The odds theorem gives the secretary problem back. Under a uniformly random rank
 | A rule wins in the odds model exactly when it stops at the best item | `wins_pattern_iff` |
 | In this model the odds threshold rule's win probability is the report's (s/n) H(s) | `W_cand` |
 | **Corollary**: no rule that decides from the candidates seen so far beats the probability of Theorem 3.1, and the odds rule reaches it | `secretary_of_odds`, `secretary_odds_rule` |
+| For n ≥ 1, the optimal rule wins with probability ≥ (n/(n + 1))ⁿ | `finite_bound_le_secretary` |
 | Bruss's bound applied to it: the optimal rule wins with probability ≥ 1/e for every n | `inv_e_le_secretary` |
 
 `Stopping.lean` proves the stronger result for rules that see the whole relative order of the items so far. The odds threshold and t\* can differ when a harmonic tail equals 1 exactly (n = 2), but both then win with the same probability.
@@ -351,7 +373,7 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `ExactRank.lean` | picking the k-th best item: when the chance strictly drops with n and k |
 | `CubeRoot.lean` | the cube-root law for picking the k-th best item, with explicit constants |
 | `Odds.lean` | Bruss's odds theorem |
-| `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem, and its optimality |
+| `OddsBound.lean` | Bruss's 1/e bound and the sharp finite bound of Allaart and Islas |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
 | `CardShuffling.lean` | the top-to-random shuffle: E(T) = N · H_N, uniformity at T, mixing time |
 | `Polya.lean` | Pólya's theorem: the random walk on ℤ^d is recurrent exactly for d ≤ 2 |
