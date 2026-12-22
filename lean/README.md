@@ -161,6 +161,31 @@ Now make the *average rank* of the chosen item as small as possible, where rank 
 | The rule `optRule (lin n) n` has the smallest expected rank of all rules that see the relative ranks, and it always stops | `expected_rank_optimal`, `optRule_last` |
 | For comparison: the first item has expected rank (n + 1)/2 | `expected_rank_first` |
 
+### The k-th best item ([`ExactRank.lean`](SecretaryProblem/ExactRank.lean))
+
+Let p(k, n) be the best chance of stopping exactly at the k-th best of n items, over all rules that see the relative ranks, and p(k, ∞) its limit for n → ∞. Lin, Hsiau and Yao (2019) proved that p(k, n) ≥ p(k, n + 1), p(k, n) ≥ p(k + 1, n + 1) and p(k, ∞) ≥ p(k + 1, ∞), and conjectured that all three are strict. The limit inequality is strict. The other two are not always strict, but they are in a large range.
+
+| Result | Lean theorem |
+| --- | --- |
+| p(k, n) is the best chance over all these rules | `bestProb_isGreatest` |
+| The two inequalities for finite n | `bestProb_succ_le`, `bestProb_diag_le` |
+| **The limit inequality is strict**: p(k + 1, ∞) < p(k, ∞) for every k ≥ 1 | `bestProbInf_succ_lt` |
+| **Ties exist for finite n**: p(2, 3) = p(2, 4) = p(3, 4) = 1/3, and p(2, n) = p(2, n + 1) for every odd n ≥ 3 | `not_always_strict`, `bestProb_two_tie` |
+| For 1 ≤ k ≤ n, p(k, n + 1) < p(k, n) if (k − 1)(k − 2) > 2(n − 2) | `bestProb_succ_lt` |
+| For 1 ≤ k ≤ n, p(k + 1, n + 1) < p(k, n) if (n − k)(n − k − 1) > 2(n − 2) | `bestProb_diag_lt` |
+
+The proof adds a worthless new best item at a random place and measures what it is worth to know that place (`gap_succ`). The full list of ties is open.
+
+### The cube-root law ([`CubeRoot.lean`](SecretaryProblem/CubeRoot.lean))
+
+For middle ranks p(k, n) tends to zero. Móri (1988) found the rate: a constant times (k(n − k)/n)^(−1/3) when k and n − k both tend to infinity. This file proves bounds of that order with explicit constants, for every n. Below, v = k(n + 1 − k)/(n + 1).
+
+| Result | Lean theorem |
+| --- | --- |
+| **Cube-root law**: v^(−1/3)/64 ≤ p(k, n) ≤ 2v^(−1/3) for 1 ≤ k ≤ n | `bestProb_cube_root` |
+| For the upper bound: an item seen with d ≥ 1 places to go is rarely exactly the k-th best | `pay_only_le` |
+| For the lower bound: stopping only at relative ranks near the expected one wins often enough | `val_ge` |
+
 ## Beyond the report: Bruss's odds theorem ([`Odds.lean`](SecretaryProblem/Odds.lean))
 
 Bruss's odds theorem (2000) generalizes the secretary problem. There are n independent events, event k happens with probability p_k, and the goal is to stop on the last one that happens. Sum the odds r_k = p_k/(1 − p_k) from the end, and stop at the first event from the last index s\* where that sum reaches 1. The secretary problem is the case p_k = 1/k (item k is the best so far).
@@ -223,6 +248,17 @@ Unlike the other files, this one uses Mathlib's general probability theory: any 
 | With X_0 = 1, a two-step rule whose decision is independent of X_1 earns P(D) + (1 − P(D)) E[X_1] | `integral_twoStep` |
 | In the example the prophet gets 2 − ε and every such rule gets 1 | `integral_prophet_tight`, `tight_rule` |
 | **The constant 2 is optimal**: for every c > 1/2 there are independent integrable rewards where no rule earns c · E[max] | `prophet_constant_optimal` |
+
+## Beyond the report: one threshold for independent samples ([`MiddleThreshold.lean`](SecretaryProblem/MiddleThreshold.lean))
+
+Draw m independent samples from [0, 1] with P(X ≤ a) = a², give x the score (x − 1/2)², and take the first sample whose score is at least θ. Which θ makes it most likely that this sample has the largest score of all? This answers [MathOverflow question 275026](https://mathoverflow.net/questions/275026/extension-of-the-secretary-problem).
+
+| Result | Lean theorem |
+| --- | --- |
+| \|2X − 1\| is uniform on [0, 1], and the score is an increasing function of it | `measurePreserving_abs`, `score_le_iff` |
+| For θ ≤ 1/4, the chance of success is Σ_{j=1}^m (q^(m−j) − q^m)/j with q = 2√θ | `winProb_eq_F` |
+| **The best threshold**: for m ≥ 2 it is θ = p²/4, where p is the only number in (0, 1) with Σ_{j=1}^m ((m − j)/j) p^(−j) = m(1 + 1/2 + … + 1/m). Every other θ does strictly worse | `best_threshold` |
+| For m = 2 the best threshold is 1/36, with chance 2/3 | `two_samples` |
 
 ## The card shuffling notebook ([`CardShuffling.lean`](SecretaryProblem/CardShuffling.lean))
 
@@ -312,6 +348,8 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `RankReward.lean` | optimal stopping for any reward that depends on the final rank |
 | `BestOrWorst.lean` | picking the best or the worst item |
 | `ExpectedRank.lean` | the optimal expected rank is at most 4 for every n |
+| `ExactRank.lean` | picking the k-th best item: when the chance strictly drops with n and k |
+| `CubeRoot.lean` | the cube-root law for picking the k-th best item, with explicit constants |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e lower bound for the odds theorem, and its optimality |
 | `OddsSecretary.lean` | the secretary problem as a corollary of the odds theorem |
@@ -321,6 +359,7 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `Stationary.lean` | stationary distributions of finite chains: existence, uniqueness, convergence |
 | `Prophet.lean` | the prophet inequality |
 | `ProphetTight.lean` | the constant 2 in the prophet inequality is optimal |
+| `MiddleThreshold.lean` | the best single threshold for picking the top score of m independent samples |
 
 ## License
 
