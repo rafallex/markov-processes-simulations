@@ -174,7 +174,7 @@ Let p(k, n) be the best chance of stopping exactly at the k-th best of n items, 
 | For 1 ≤ k ≤ n, p(k, n + 1) < p(k, n) if (k − 1)(k − 2) > 2(n − 2) | `bestProb_succ_lt` |
 | For 1 ≤ k ≤ n, p(k + 1, n + 1) < p(k, n) if (n − k)(n − k − 1) > 2(n − 2) | `bestProb_diag_lt` |
 
-The proof adds a worthless new best item at a random place and measures what it is worth to know that place (`gap_succ`).
+The proof starts from the comparison Lin, Hsiau and Yao use for the weak inequalities: add a worthless item at a random place, and compare a player who knows that place with one who does not. Here the item is a new best one, and the proof measures what knowing its place is worth (`gap_succ`). For the limit, this value stays above a positive bound that does not depend on n (`explicit_gap`).
 
 ### All ties for the three best ranks ([`Ties.lean`](SecretaryProblem/Ties.lean))
 
