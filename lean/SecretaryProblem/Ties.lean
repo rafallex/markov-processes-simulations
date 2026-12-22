@@ -29,6 +29,16 @@ or third best so far. The value of this rule is explicit (`val_late`), and going
 optimal until the third best so far is no longer worth taking. This happens where
 `1/(m - 1) + ⋯ + 1/(n - 2)` passes `1/2`. There the place of a worthless new item decides what to
 do, unless the sum is exactly `1/2`.
+
+**Earlier work.** The case `k = 1`, with the same argument about powers of `2`, is Theorem 5.1 of
+F. T. Bruss, *Odds-theorem and monotonicity*, Math. Appl. 47 (2019). The case `k = 2` follows from
+the known formula for `p(2, n)`; Bayón, Fortuny Ayuso, Grau, Oller-Marcén and Ruiz, *The
+Best-or-Worst and the Postdoc problems*, J. Comb. Optim. 35 (2018), note the same ties for picking
+the best or the worst item, where the chance is twice as large. For `k = 3` the optimal rule, with
+the threshold at `1/2`, and the value `val_late` are due to Lin, Hsiau and Yao (Section 2 of the
+paper cited in `ExactRank.lean`). That a sum of consecutive reciprocals is `1` or `1/2` only if it
+has a single term is a special case of Theorem 2 of P. Erdős and I. Niven, *Some properties of
+partial sums of the harmonic series*, Bull. Amer. Math. Soc. 52 (1946).
 -/
 
 open Finset

@@ -187,7 +187,9 @@ When exactly is p(k, n + 1) = p(k, n)? For k ≤ 3 this file gives the complete 
 | **The third best item**: only for n = 4 | `bestProb_three_eq_iff` |
 | p(k + 1, n + 1) = p(k, n) exactly if p(j, n + 1) = p(j, n) for j = n + 1 − k | `bestProb_diag_eq_iff` |
 
-For k = 1 a tie forces a sum of consecutive reciprocals 1/a + … + 1/b to be 1, and for k = 3 it forces such a sum to be 1/2. A power of 2 always survives in the denominator, so only 1/1 and 1/2 themselves are possible (`H_ne_one`, `H_ne_half`). For k ≥ 4 the full list of ties is open.
+For k = 1 a tie forces a sum of consecutive reciprocals 1/a + … + 1/b to be 1, and for k = 3 it forces such a sum to be 1/2. A power of 2 always survives in the denominator, so only 1/1 and 1/2 themselves are possible (`H_ne_one`, `H_ne_half`).
+
+Much of this builds on earlier work. Bruss ([2019](https://arxiv.org/abs/1905.05611), Theorem 5.1) proved the case k = 1 with the same argument about powers of 2. The case k = 2 follows from the known formula for p(2, n), and Bayón et al. ([2018](https://arxiv.org/abs/1706.07185)) note the same ties for picking the best or the worst item. For k = 3 the optimal rule, with its threshold at 1/2, is due to Lin, Hsiau and Yao ([2019](https://arxiv.org/abs/1701.00052)); the list of ties is derived here. The fact about reciprocals is a special case of a theorem of Erdős and Niven (1946). For k ≥ 4 the full list of ties is open.
 
 ### The cube-root law ([`CubeRoot.lean`](SecretaryProblem/CubeRoot.lean))
 
