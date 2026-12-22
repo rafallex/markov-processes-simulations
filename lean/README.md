@@ -203,6 +203,18 @@ For every 1 ≤ k ≤ n, this file says exactly when the two inequalities are st
 
 Reversing the decision means that one choice is strictly better if the added item has come, and the other is strictly better if it has not. The proof uses that the terms of the recursion for the value of this knowledge are minima of nonnegative numbers (`term_eq_min`). The criterion needs the values for n items only, but it does not list the ties for k ≥ 4, which is still open.
 
+### The fourth best item ([`FourthBest.lean`](SecretaryProblem/FourthBest.lean))
+
+For k = 4 the criterion turns ties into integer points on a cubic curve.
+
+| Result | Lean theorem |
+| --- | --- |
+| **No tie unless 3 divides n + 1**: otherwise p(4, n + 1) < p(4, n), for n ≥ 4 | `bestProb_four_lt` |
+| **A tie gives an integer point**: if p(4, n + 1) = p(4, n), then n + 1 = 3c and 8a³ − 27a²c + 36c³ − 12a² + 81ac − 102c² − 20a + 36c = 0 for an integer a with 3c/2 ≤ a < 2c | `bestProb_four_tie` |
+| There is a tie at n = 5, from a = 3 and c = 2 | `bestProb_four_five` |
+
+The curve is smooth of genus one, so Siegel's theorem gives only finitely many integer points, and hence only finitely many ties for k = 4. That last step is not formalized. Whether n = 5 is the only tie is open.
+
 ### The cube-root law ([`CubeRoot.lean`](SecretaryProblem/CubeRoot.lean))
 
 For middle ranks p(k, n) tends to zero. Móri (1988) found the rate: a constant times (k(n − k)/n)^(−1/3) when k and n − k both tend to infinity. This file proves bounds of that order with explicit constants, for every n. Below, v = k(n + 1 − k)/(n + 1).
@@ -400,6 +412,7 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `ExactRank.lean` | picking the k-th best item: when the chance strictly drops with n and k |
 | `Ties.lean` | all ties between n and n + 1 items for the three best ranks |
 | `TieCriterion.lean` | when exactly the chance strictly drops: a criterion for every k and n |
+| `FourthBest.lean` | the fourth best item: ties are integer points on a cubic curve |
 | `CubeRoot.lean` | the cube-root law for picking the k-th best item, with explicit constants |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e bound and the sharp finite bound of Allaart and Islas |
