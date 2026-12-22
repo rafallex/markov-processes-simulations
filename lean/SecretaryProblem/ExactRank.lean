@@ -23,7 +23,8 @@ range.
 
 * `bestProbInf_succ_lt`: `p(k + 1, ∞) < p(k, ∞)` for every `k`. `explicit_gap` gives a bound.
 * `not_always_strict`, `bestProb_two_tie`: `p(2, 3) = p(2, 4) = p(3, 4)`, and
-  `p(2, n) = p(2, n + 1)` for every odd `n ≥ 3`.
+  `p(2, n) = p(2, n + 1)` for every odd `n ≥ 3`. This follows from the known formula for `p(2, n)`,
+  see `Ties.lean`.
 * `bestProb_succ_lt`: `p(k, n + 1) < p(k, n)` for `1 ≤ k ≤ n` if `(k - 1) (k - 2) > 2 (n - 2)`.
 * `bestProb_diag_lt`: `p(k + 1, n + 1) < p(k, n)` for `1 ≤ k ≤ n` if
   `(n - k) (n - k - 1) > 2 (n - 2)`.
