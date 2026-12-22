@@ -21,6 +21,8 @@ first event is certain, as in the secretary problem, and the constant cannot be 
   certain and stopping there wins with probability `Q(1) ≥ e^{-R(1)} > 1/e`;
 * `prob_odds_rule_ge_inv_e`: the same bound for the odds rule's win probability, which by
   `odds_theorem` is the best any rule can do;
+* `finite_odds_bound`, `unif_value`: for a fixed number `n` of events with total odds at least
+  `1`, the smallest possible win probability of the odds rule is `(1 + 1/n)^{-n}`;
 * `inv_e_optimal`: with `m + 1` events of probability `1/(m + 1)` the best win probability is
   `(1 + 1/m)^{-m}`, which tends to `1/e`. So no constant above `1/e` works.
 
@@ -154,16 +156,17 @@ lemma unif_lt_one (hm : 1 ≤ m) (k : ℕ) : unif m k < 1 := by
   rw [div_lt_one (by positivity)]
   linarith
 
+lemma r_unif (hm : 1 ≤ m) (j : ℕ) : r (unif m) j = 1 / m := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  unfold r unif
+  have : (1 : ℝ) - 1 / (m + 1) = m / (m + 1) := by field_simp; ring
+  rw [this]
+  field_simp
+
 lemma R_unif (hm : 1 ≤ m) {s : ℕ} (hs : s ≤ m + 1) :
     R (unif m) (m + 1) s = ((m : ℝ) + 1 - s) / m := by
-  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
-  have hr : ∀ j, r (unif m) j = 1 / m := fun j ↦ by
-    unfold r unif
-    have : (1 : ℝ) - 1 / (m + 1) = m / (m + 1) := by field_simp; ring
-    rw [this]
-    field_simp
   unfold R
-  rw [sum_congr rfl fun j _ ↦ hr j, sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hs]
+  rw [sum_congr rfl fun j _ ↦ r_unif hm j, sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hs]
   push_cast
   ring
 
@@ -213,5 +216,129 @@ theorem inv_e_optimal {c : ℝ} (hc : Real.exp (-1) < c) :
     rwa [W_unif hm]
 
 end Sharp
+
+/-! ### Sharp bound for a fixed number of trials (Allaart and Islas, Theorem 2.2) -/
+
+/-- Keep just enough of the crossing trial's odds to make the total one.
+The n factors are 1 before s, 2 − R(s+1) at s, and 1 + r_j after s. -/
+private lemma crossing_product_le (hn : 0 < n) (h0 : ∀ k, 0 ≤ p k) (h1 : ∀ k, p k ≤ 1)
+    {s : ℕ} (hs : s < n) (hb : R p n (s + 1) ≤ 1) :
+    (2 - R p n (s + 1)) * (∏ j ∈ Ico (s + 1) n, (1 + r p j)) ≤
+      (1 + 1 / (n : ℝ)) ^ n := by
+  let a (j : ℕ) := if j < s then (0 : ℝ) else if j = s then 1 - R p n (s + 1) else r p j
+  have ha : ∀ j ∈ Ico 0 n, 0 ≤ 1 + a j := by
+    intro j _
+    apply add_nonneg zero_le_one
+    unfold a
+    split_ifs
+    · exact le_rfl
+    · exact sub_nonneg.mpr hb
+    · exact r_nonneg h0 h1 j
+  have pre (j : ℕ) (hj : j ∈ Ico 0 s) : a j = 0 := by simp [a, (mem_Ico.mp hj).2]
+  have post (j : ℕ) (hj : j ∈ Ico (s + 1) n) : a j = r p j := by
+    have h : s < j := (mem_Ico.mp hj).1
+    simp [a, h.not_gt, h.ne']
+  have hsum : ∑ j ∈ Ico 0 n, a j = 1 := by
+    rw [← sum_Ico_consecutive a (Nat.zero_le s) hs.le, sum_eq_zero pre, zero_add,
+      sum_eq_sum_Ico_succ_bot hs, sum_congr rfl post]
+    simp [a, R]
+  have hg := Real.geom_mean_le_arith_mean (Ico 0 n) (fun _ ↦ 1)
+    (fun j ↦ 1 + a j) (by simp) (by simp [hn]) ha
+  simp only [Real.rpow_one, one_mul, sum_add_distrib, sum_const, Nat.card_Ico,
+    Nat.sub_zero, nsmul_eq_mul, mul_one, hsum] at hg
+  rw [add_div, div_self (by positivity)] at hg
+  have hp := pow_le_pow_left₀ (Real.rpow_nonneg (prod_nonneg ha) _) hg n
+  rw [Real.rpow_inv_natCast_pow (prod_nonneg ha) hn.ne',
+    ← prod_Ico_consecutive _ (Nat.zero_le s) hs.le,
+    prod_eq_one (fun j hj ↦ by rw [pre j hj, add_zero]), one_mul,
+    prod_eq_prod_Ico_succ_bot hs, prod_congr rfl (fun j hj ↦ congrArg (1 + ·) (post j hj)),
+    show 1 + a s = 2 - R p n (s + 1) by simp [a]; ring] at hp
+  exact hp
+
+/-- At the crossing, decreasing the current odds to 1 − R(s+1) can only hurt.
+The recursion for W works even when the current trial is certain. -/
+private lemma crossing_value_ge (h1 : ∀ k, p k ≤ 1) (hlt : ∀ k, 1 ≤ k → p k < 1)
+    {s : ℕ} (hs : s < n) (hc : p s = 1 ∨ 1 ≤ R p n s) (hb : R p n (s + 1) ≤ 1) :
+    Q p n (s + 1) ≤ (2 - R p n (s + 1)) * W p n s := by
+  have h : 0 ≤ p s - (1 - p s) * (1 - R p n (s + 1)) := by
+    by_cases he : p s = 1
+    · simp [he]
+    have hr := hc.resolve_left he
+    rw [R_succ hs, r] at hr
+    have hd : 0 < 1 - p s := sub_pos.mpr (lt_of_le_of_ne (h1 s) he)
+    have := (le_div_iff₀ hd).mp (sub_le_iff_le_add.mpr hr)
+    linarith
+  rw [W_succ hs, W_eq_Q_mul_R (fun j hj ↦ hlt j (by have := (mem_Ico.mp hj).1; omega))]
+  have hq : 0 ≤ Q p n (s + 1) := (Q_pos hlt (by omega)).le
+  linarith only [mul_nonneg hq (mul_nonneg (sub_nonneg.mpr hb) h)]
+
+/-- The sharp finite bound, also allowing a certain first event as in the secretary problem. -/
+theorem finite_odds_bound_W (hn : 0 < n) (h0 : ∀ k, 0 ≤ p k) (h1 : ∀ k, p k ≤ 1)
+    (hlt : ∀ k, 1 ≤ k → p k < 1) (hR : p 0 = 1 ∨ 1 ≤ R p n 0) :
+    ((1 + 1 / (n : ℝ)) ^ n)⁻¹ ≤ W p n (oddsThreshold p n) := by
+  let s := oddsThreshold p n
+  have hc : p s = 1 ∨ 1 ≤ R p n s := by
+    by_cases h : s = 0
+    · rwa [h]
+    · exact .inr (Nat.findGreatest_of_ne_zero (P := fun t ↦ 1 ≤ R p n t) rfl h)
+  have hs : s < n := by
+    by_contra! h
+    rcases hc with he | hr
+    · exact (hlt s (by omega)).ne he
+    · norm_num [R, Ico_eq_empty_of_le h] at hr
+  have hb : R p n (s + 1) ≤ 1 :=
+    (not_le.mp (Nat.findGreatest_is_greatest (P := fun t ↦ 1 ≤ R p n t)
+      (Nat.lt_succ_self s) hs)).le
+  have hv := crossing_value_ge h1 hlt hs hc hb
+  have hw : 0 ≤ W p n s := by
+    exact nonneg_of_mul_nonneg_right ((Q_pos hlt (by omega)).le.trans hv) (by linarith)
+  have ht : ∀ j ∈ Ico (s + 1) n, p j < 1 :=
+    fun j hj ↦ hlt j (by have := (mem_Ico.mp hj).1; omega)
+  let d := ∏ j ∈ Ico (s + 1) n, (1 + r p j)
+  have hd : 0 ≤ d := prod_nonneg fun j _ ↦ add_nonneg zero_le_one (r_nonneg h0 h1 j)
+  rw [inv_le_iff_one_le_mul₀' (by positivity)]
+  calc 1 = Q p n (s + 1) * d := by
+        unfold Q d
+        rw [← prod_mul_distrib]
+        exact (prod_eq_one fun j hj ↦ one_sub_mul_one_add_r (ht j hj)).symm
+    _ ≤ (2 - R p n (s + 1)) * W p n s * d := mul_le_mul_of_nonneg_right hv hd
+    _ = (2 - R p n (s + 1)) * d * W p n s := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right (crossing_product_le hn h0 h1 hs hb) hw
+
+/-- If the total odds are at least one, the odds rule wins with probability
+at least (1 + 1/n)⁻ⁿ. Equal probabilities 1/(n+1) attain it (`unif_value`). -/
+theorem finite_odds_bound (hn : 0 < n) (h0 : ∀ k, 0 ≤ p k) (hlt : ∀ k, p k < 1)
+    (hR : 1 ≤ R p n 0) :
+    ((1 + 1 / (n : ℝ)) ^ n)⁻¹ ≤
+      prob p n (Wins (thresholdRule n (oddsThreshold p n))) := by
+  rw [prob_congr fun _ ↦ wins_thresholdRule_iff, prob_winThreshold]
+  exact finite_odds_bound_W hn h0 (fun k ↦ (hlt k).le) (fun k _ ↦ hlt k) (.inr hR)
+
+/-- With `n` events of probability `1/(n + 1)`, each remaining event adds odds `1/n`. -/
+theorem unif_tail_odds {n : ℕ} (hn : 0 < n) (s : ℕ) :
+    R (unif n) n s = ((n - s : ℕ) : ℝ) / n := by
+  simp [R, r_unif hn, nsmul_eq_mul, div_eq_mul_inv]
+
+/-- Their total odds are exactly `1`, so the odds rule takes the first success. -/
+theorem unif_threshold_at_one {n : ℕ} (hn : 0 < n) :
+    oddsThreshold (unif n) n = 0 := by
+  have h := Nat.findGreatest_spec (P := fun s ↦ 1 ≤ R (unif n) n s)
+    (Nat.zero_le n) (by rw [unif_tail_odds hn, Nat.sub_zero, div_self (by positivity)])
+  rw [unif_tail_odds hn, le_div_iff₀ (by positivity), one_mul] at h
+  change (n : ℝ) ≤ ((n - oddsThreshold (unif n) n : ℕ) : ℝ) at h
+  have : n ≤ n - oddsThreshold (unif n) n := by exact_mod_cast h
+  omega
+
+/-- These equal probabilities attain the bound of `finite_odds_bound`. -/
+theorem unif_value {n : ℕ} (hn : 0 < n) :
+    prob (unif n) n (Wins (thresholdRule n (oddsThreshold (unif n) n))) =
+      ((1 + 1 / (n : ℝ)) ^ n)⁻¹ := by
+  rw [odds_theorem_value (fun j _ ↦ unif_lt_one hn j), unif_threshold_at_one hn,
+    unif_tail_odds hn, Nat.sub_zero, div_self (by positivity), mul_one]
+  have h : 1 - 1 / ((n : ℝ) + 1) = (1 + 1 / (n : ℝ))⁻¹ := by
+    field_simp
+    ring
+  unfold Q unif
+  rw [prod_const, Nat.card_Ico, Nat.sub_zero, h, inv_pow]
 
 end Secretary.Odds

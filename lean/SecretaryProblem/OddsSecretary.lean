@@ -236,6 +236,14 @@ theorem secretary_odds_rule {n : ℕ} (hn : 1 ≤ n) :
         unfold prob
         rw [N_congr fun σ ↦ wins_pattern_iff _ σ]
 
+/-- The first candidate is certain, so the finite odds bound applies for every n ≥ 1. -/
+theorem finite_bound_le_secretary {n : ℕ} (hn : 1 ≤ n) :
+    ((1 + 1 / (n : ℝ)) ^ n)⁻¹ ≤ winProb n (tstar n) := by
+  refine le_trans (Odds.finite_odds_bound_W hn candProb_nonneg candProb_le_one
+    (fun _ hk ↦ candProb_lt_one hk) (.inl (by simp [candProb]))) ?_
+  rw [W_cand hn Odds.oddsThreshold_le]
+  exact winProb_le_tstar n _
+
 /-- Bruss's `1/e` bound applies to the secretary problem, whose first event is certain: the
 optimal rule wins with probability at least `1/e` for every `n ≥ 1`. (`Monotone.lean` proves
 the same bound from the monotonicity in `n`.) -/
