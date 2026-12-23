@@ -116,6 +116,9 @@ lemma stop_top (hu : 1 ≤ u) : stopChance (m + 3) (u + d + m + 2) (u + m + 2) (
   have h4 : ((u + d + m + 2).choose (u + m + 2) : ℝ) * (u + m + 2).choose (m + 3) =
       (u + d + m + 2).choose (m + 3) * (u + d + m + 2 - (m + 3)).choose (u + m + 2 - (m + 3)) := by
     exact_mod_cast h1
+  have e1 : u + d + m + 2 - (m + 3) = u + d - 1 := by omega
+  have e2 : u + m + 2 - (m + 3) = u - 1 := by omega
+  rw [e1, e2] at h4 ⊢
   push_cast
   linear_combination ((u + d + m + 2).choose (u + m + 2) : ℝ) * h3 - ((m + 3).factorial : ℝ) * h4
 
@@ -142,7 +145,8 @@ lemma stop_third (hu : 1 ≤ u) : stopChance (m + 3) (u + d + m + 2) (u + m + 2)
   linear_combination fall (m + 3) (u + d + m + 2) * h + ((m : ℝ) + 1) * (d - 1) * ht
 
 /-- Lower ranks are worse than rank `k - 2`. -/
-lemma stop_low (hu : 1 ≤ u) (h : (m : ℝ) * (d - 2) ≤ 3 * (u + 2)) {r : ℕ} (hr : 1 ≤ r) (hrm : r ≤ m + 1) :
+lemma stop_low (hu : 1 ≤ u) (h : (m : ℝ) * (d - 2) ≤ 3 * (u + 2)) {r : ℕ} (hr : 1 ≤ r)
+    (hrm : r ≤ m + 1) :
     stopChance (m + 3) (u + d + m + 2) (u + m + 2) r ≤
       stopChance (m + 3) (u + d + m + 2) (u + m + 2) (m + 1) := by
   have hnn : ∀ s, 0 ≤ stopChance (m + 3) (u + d + m + 2) (u + m + 2) s := by
