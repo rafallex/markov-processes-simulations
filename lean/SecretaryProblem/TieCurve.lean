@@ -81,7 +81,7 @@ lemma stopChance_ratio {k n j r : ℕ} (hr : 1 ≤ r) (hrj : r < j) (hrk : r < k
   push_cast
   have e1 : (K : ℝ) + 1 - (s + 1) = K - s := by ring
   have e2 : (s : ℝ) + 1 + x + 1 - (s + 1) = x + 1 := by ring
-  have e3 : (K : ℝ) + 1 + N - (K + 1) - (s + 1 + x + 1 - (s + 1) - 1) = N - x := by ring
+  have e3 : (K : ℝ) + 1 + N - (K + 1) - (x + 1 - 1) = N - x := by ring
   rw [e1, e2, e3]
   calc (K.choose s : ℝ) * (N.choose (x + 1)) * ((K - s) * (x + 1))
       = ((K.choose s : ℝ) * (K - s)) * ((N.choose (x + 1) : ℝ) * (x + 1)) := by ring
@@ -103,7 +103,7 @@ lemma stop_top (hu : 1 ≤ u) : stopChance (m + 3) (u + d + m + 2) (u + m + 2) (
   have h0 : ((u + d + m + 2).choose (u + m + 2) : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne'
   have h1 := Nat.choose_mul (n := u + d + m + 2) (k := u + m + 2) (s := m + 3)
-    (by omega) (by omega)
+    (by omega)
   have h2 : (u + m + 2).descFactorial (m + 3) =
       (u + m + 2) * ((u + m + 1) * (u * (u + 1).ascFactorial m)) := by
     rw [Nat.succ_descFactorial_succ, Nat.succ_descFactorial_succ, Nat.descFactorial_succ,
@@ -142,7 +142,7 @@ lemma stop_third (hu : 1 ≤ u) : stopChance (m + 3) (u + d + m + 2) (u + m + 2)
   linear_combination fall (m + 3) (u + d + m + 2) * h + ((m : ℝ) + 1) * (d - 1) * ht
 
 /-- Lower ranks are worse than rank `k - 2`. -/
-lemma stop_low (h : (m : ℝ) * (d - 2) ≤ 3 * (u + 2)) {r : ℕ} (hr : 1 ≤ r) (hrm : r ≤ m + 1) :
+lemma stop_low (hu : 1 ≤ u) (h : (m : ℝ) * (d - 2) ≤ 3 * (u + 2)) {r : ℕ} (hr : 1 ≤ r) (hrm : r ≤ m + 1) :
     stopChance (m + 3) (u + d + m + 2) (u + m + 2) r ≤
       stopChance (m + 3) (u + d + m + 2) (u + m + 2) (m + 1) := by
   have hnn : ∀ s, 0 ≤ stopChance (m + 3) (u + d + m + 2) (u + m + 2) s := by
@@ -214,10 +214,10 @@ theorem goOn_late {m : ℕ} (hm : 1 ≤ m) : ∀ d u : ℕ,
   induction d with
   | zero =>
     intro u _
-    rw [Nat.add_zero, goOn_last]
+    have e : u + 0 = u := by omega
     unfold lateVal
+    rw [e, goOn_last]
     push_cast
-    rw [Nat.add_zero]
     ring
   | succ d ih =>
     intro u acc
@@ -228,7 +228,7 @@ theorem goOn_late {m : ℕ} (hm : 1 ≤ m) : ∀ d u : ℕ,
     have y3 := stop_top m (u + 1) d (by omega)
     have y2 := stop_next m (u + 1) d (by omega)
     have y1 := stop_third m (u + 1) d (by omega)
-    have low := fun r h1 h2 ↦ stop_low m (u + 1) d a4 (r := r) h1 h2
+    have low := fun r h1 h2 ↦ stop_low m (u + 1) d (by omega) a4 (r := r) h1 h2
     have hrec := goOn_pred (k := m + 3) (n := u + 1 + d + m + 2) (j := u + 1 + m + 2)
       (by omega) (by omega) (by omega) (by omega)
     have hstep := lateVal_step m u d
@@ -316,12 +316,12 @@ lemma lt_of_not_turn {m w e : ℕ} (hm : 1 ≤ m) (h : 2 * rise m (w + e) ≤ (m
 lemma rank_low {m w e : ℕ} (h : ((m : ℝ) + 1) * (m + 2) * (e * (e - 1)) < 2 * (w * (w + 1))) :
     (m : ℝ) * (e - 2) ≤ 3 * (w + 2) := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hw : (0 : ℝ) ≤ w := Nat.cast_nonneg w
   have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have he : (2 : ℝ) < e := by
     by_contra h'
-    push_neg at h'
+    push Not at h'
     nlinarith [mul_nonneg hm (by linarith : (0 : ℝ) ≤ 2 - (e : ℝ))]
   have h1 : (3 * ((w : ℝ) + 2)) ^ 2 < (m * (e - 2)) ^ 2 :=
     pow_lt_pow_left₀ hc (by positivity) two_ne_zero
@@ -371,7 +371,7 @@ lemma rank_next {m w e : ℕ} (hm : 2 ≤ m) (h : 2 * rise m (w + e) ≤ (m + 2)
         have h4 : (1 + x) ^ m ≤ Real.exp 1 := by
           calc (1 + x) ^ m ≤ Real.exp x ^ m :=
                 pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp x]) m
-            _ = Real.exp (m * x) := by rw [← Real.exp_nat_mul]
+            _ = Real.exp (m * x) := by rw [← Real.exp_natCast_mul]
             _ ≤ Real.exp 1 := Real.exp_le_exp.mpr (by nlinarith)
         linarith [Real.exp_one_lt_d9]
     have h5 : rise m (w + e) ≤ (1 + x) ^ m * rise m w := by
@@ -384,10 +384,10 @@ lemma rank_next {m w e : ℕ} (hm : 2 ≤ m) (h : 2 * rise m (w + e) ≤ (m + 2)
     have h9 : 1 ≤ (1 + x) ^ m := one_le_pow₀ (by linarith)
     calc 2 * ((w : ℝ) + e) * (rise m (w + e) - rise m w)
         ≤ 2 * ((w + 1) * (1 + x)) * (((1 + x) ^ m - 1) * rise m w) := by
-          refine mul_le_mul (by linear_combination 2 * hxe + 2) (by linarith) ?_ (by positivity)
+          refine mul_le_mul (by linear_combination (-2 : ℝ) * hxe) (by linarith) ?_ (by positivity)
           have : rise m w ≤ rise m (w + e) := by
             unfold rise
-            exact_mod_cast Nat.ascFactorial_le_ascFactorial_left _ (by omega)
+            exact_mod_cast Nat.ascFactorial_le m (by omega : w + 1 ≤ w + e + 1)
           linarith
       _ = 2 * (w + 1) * rise m w * ((1 + x) * ((1 + x) ^ m - 1)) := by ring
       _ ≤ 2 * (w + 1) * rise m w * (m * x * (1 + x) ^ m) :=
@@ -414,7 +414,7 @@ lemma pow_ratio {m : ℕ} (hm : 2 ≤ m) {e w : ℕ} (hM : 119 * m + 358 ≤ w +
       exact mul_nonneg he0 (by linarith)
   have hEW : E < W := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have h1 : 12 * (E * (E - 1)) ≤ ((m : ℝ) + 1) * (m + 2) * (E * (E - 1)) :=
       mul_le_mul_of_nonneg_right (by nlinarith) hEE
     nlinarith
@@ -460,7 +460,7 @@ lemma pow_ratio {m : ℕ} (hm : 2 ≤ m) {e w : ℕ} (hM : 119 * m + 358 ≤ w +
     refine small (3 / (2 * m)) (by positivity) ?_ ?_
     · rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
       by_contra hc
-      push_neg at hc
+      push Not at hc
       have h1 : (m : ℝ) ^ 2 * (E * (E - 1)) ≤ ((m : ℝ) + 1) * (m + 2) * (E * (E - 1)) :=
         mul_le_mul_of_nonneg_right (by nlinarith) hEE
       have h2 : (3 * W - 2 * m) * (3 * W - 4 * m) ≤ (2 * m * E) * (2 * m * E - 2 * m) :=
@@ -470,10 +470,10 @@ lemma pow_ratio {m : ℕ} (hm : 2 ≤ m) {e w : ℕ} (hM : 119 * m + 358 ≤ w +
         calc (1 + 3 / (2 * (m : ℝ))) ^ m ≤ Real.exp (3 / (2 * m)) ^ m :=
               pow_le_pow_left₀ (by positivity)
                 (by linarith [Real.add_one_le_exp (3 / (2 * (m : ℝ)))]) m
-          _ = Real.exp (3 / 2) := by rw [← Real.exp_nat_mul, ha]
+          _ = Real.exp (3 / 2) := by rw [← Real.exp_natCast_mul, ha]
       have h2 : Real.exp (3 / 2) ≤ 9 / 2 := by
         have h3 : Real.exp (3 / 2) ^ 2 = Real.exp 1 ^ 3 := by
-          rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]; norm_num
+          rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul]; norm_num
         have h4 : Real.exp 1 ^ 3 ≤ (2.7182818286 : ℝ) ^ 3 :=
           pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 3
         refine le_of_sq_le_sq ?_ (by norm_num)
@@ -496,7 +496,9 @@ lemma ratio_le {m M : ℕ} (hm : 2 ≤ m) (hM : 119 * m + 358 ≤ M) : ∀ e w, 
     have h1 := ih (w + 1) (by omega) fun e' w' h1 h2 h3 ↦ hT e' w' h1 h2 (by omega)
     have h2 : ((m : ℝ) + 1) * (m + 2) * (e * (e - 1)) < 2 * (((w : ℝ) + 1) * (w + 1 + 1)) := by
       rcases Nat.eq_zero_or_pos e with h0 | h0
-      · subst h0; push_cast; simp; positivity
+      · subst h0
+        rw [Nat.cast_zero, zero_mul, mul_zero]
+        positivity
       · have := lt_of_not_turn (by omega) h1 (hT e (w + 1) (by omega) h0 (by omega))
         push_cast at this; exact this
     have h3 := pow_ratio hm (by omega) h2
@@ -508,6 +510,22 @@ lemma ratio_le {m M : ℕ} (hm : 2 ≤ m) (hM : 119 * m + 358 ≤ M) : ∀ e w, 
     have h6 : (w : ℝ) + (e + 1) + 1 = w + 1 + (e + 1) := by ring
     rw [h6] at h4
     linear_combination 2 * h4 + h5
+
+lemma not_lt_of_large {m e : ℕ} (hm : 2 ≤ m) (he : 3 ≤ e)
+    (h : ((m : ℝ) + 1) * (m + 2) * (e * (e - 1)) < 2 * ((1 : ℕ) * ((1 : ℕ) + 1))) : False := by
+  have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have he3 : (3 : ℝ) ≤ e := by exact_mod_cast he
+  have h1 : (12 : ℝ) ≤ ((m : ℝ) + 1) * (m + 2) := by nlinarith
+  have h2 : (6 : ℝ) ≤ (e : ℝ) * (e - 1) := by nlinarith
+  have h3 := mul_le_mul h1 h2 (by norm_num) (by positivity)
+  norm_num at h h3
+  linarith
+
+lemma low_zero (m w : ℕ) : (m : ℝ) * ((0 : ℕ) - 2) ≤ 3 * (w + 2) := by
+  have h1 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  have h2 : (0 : ℝ) ≤ w := Nat.cast_nonneg w
+  rw [Nat.cast_zero]
+  linarith
 
 /-! ### Ties -/
 
@@ -526,17 +544,10 @@ theorem bestProb_tie_curve {m n : ℕ} (hm : 2 ≤ m) (hn : 120 * (m + 3) ≤ n)
   have hM : 119 * m + 358 ≤ M := by omega
   have hex : ∃ e, 1 ≤ e ∧ ∃ w, w + e = M ∧ Turn m w e := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have h1 := ratio_le hm hM (M - 1) 1 (by omega) fun e' w' a b _ ↦ hc e' b w' a
     have h2 := lt_of_not_turn (by omega) h1 (hc (M - 1) (by omega) 1 (by omega))
-    rw [Nat.cast_sub (by omega)] at h2
-    have hM' : 119 * (m : ℝ) + 358 ≤ M := by exact_mod_cast hM
-    have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
-    push_cast at h2
-    have h12 : (12 : ℝ) ≤ ((m : ℝ) + 1) * (m + 2) := by nlinarith
-    have hMM : (0 : ℝ) ≤ ((M : ℝ) - 1) * (M - 1 - 1) :=
-      mul_nonneg (by linarith) (by linarith)
-    nlinarith [mul_le_mul_of_nonneg_right h12 hMM]
+    exact not_lt_of_large hm (by omega) h2
   obtain ⟨h1, u, hu, hT⟩ := Nat.find_spec hex
   have hmin : ∀ e w, w + e = M → 1 ≤ e → e < Nat.find hex → ¬ Turn m w e :=
     fun e w a b c d ↦ Nat.find_min hex c ⟨b, w, a, d⟩
@@ -564,8 +575,7 @@ theorem bestProb_tie_curve {m n : ℕ} (hm : 2 ≤ m) (hn : 120 * (m + 3) ≤ n)
         unfold lateVal; push_cast; rw [Nat.add_zero]; ring
       refine ⟨rank_top r, rank_next hm r, ?_, ?_⟩
       · rw [hz]; simp
-      · push_cast
-        nlinarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m), (Nat.cast_nonneg w : (0 : ℝ) ≤ w)]
+      · exact low_zero m w
     · have t := hmin e w a h0 b
       exact ⟨rank_top r, rank_next hm r, (not_le.mp t).le,
         rank_low (lt_of_not_turn (by omega) r t)⟩
@@ -575,11 +585,7 @@ theorem bestProb_tie_curve {m n : ℕ} (hm : 2 ≤ m) (hn : 120 * (m + 3) ≤ n)
     subst hu0
     have h2 := lt_of_not_turn (by omega) (hratio d 1 (by omega) (by omega))
       (hmin d 1 (by omega) (by omega) (by omega))
-    have hd' : 3 ≤ (d : ℝ) := by exact_mod_cast (by omega : 3 ≤ d)
-    have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
-    push_cast at h2
-    nlinarith [mul_le_mul_of_nonneg_right (by nlinarith : (12 : ℝ) ≤ ((m : ℝ) + 1) * (m + 2))
-      (mul_nonneg (by linarith : (0 : ℝ) ≤ (d : ℝ)) (by linarith : (0 : ℝ) ≤ (d : ℝ) - 1))]
+    exact not_lt_of_large hm (by omega) h2
   have hm0 : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
   -- the two neighbouring stages
   have v1 := goOn_late (by omega : 1 ≤ m) (d + 1) u fun e w a b ↦ hlate e w (by omega) b
