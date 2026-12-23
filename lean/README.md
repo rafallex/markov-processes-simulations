@@ -215,6 +215,18 @@ For k = 4 the criterion turns ties into integer points on a cubic curve.
 
 The curve is smooth of genus one, so Siegel's theorem gives only finitely many integer points, and hence only finitely many ties for k = 4. That last step is not formalized. Whether n = 5 is the only tie is open.
 
+### The k-th best item for large n ([`TieCurve.lean`](SecretaryProblem/TieCurve.lean))
+
+For every k ≥ 5 a tie at a large n gives an integer point on an explicit curve.
+
+| Result | Lean theorem |
+| --- | --- |
+| **A tie gives an integer point**: if k = m + 3 ≥ 5, n ≥ 120k and p(k, n + 1) = p(k, n), then an explicit polynomial equation of degree m + 2 has a solution in natural numbers u and d ≥ 2 with u + d = n + 1 − k | `bestProb_tie_curve` |
+| For k = 5 and n ≥ 600 a tie gives an integer f with (5f − 2(n − 1))² + 4 = 5f² | `bestProb_five_tie` |
+| The value of going on near the end, as long as exactly the ranks k and k − 1 are worth taking | `goOn_late` |
+
+Siegel's theorem on integral points then leaves only finitely many ties for each k ≥ 6. That last step is not formalized.
+
 ### The cube-root law ([`CubeRoot.lean`](SecretaryProblem/CubeRoot.lean))
 
 For middle ranks p(k, n) tends to zero. Móri (1988) found the rate: a constant times (k(n − k)/n)^(−1/3) when k and n − k both tend to infinity. This file proves bounds of that order with explicit constants, for every n. Below, v = k(n + 1 − k)/(n + 1).
@@ -413,6 +425,7 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `Ties.lean` | all ties between n and n + 1 items for the three best ranks |
 | `TieCriterion.lean` | when exactly the chance strictly drops: a criterion for every k and n |
 | `FourthBest.lean` | the fourth best item: ties are integer points on a cubic curve |
+| `TieCurve.lean` | the k-th best item for k ≥ 5: ties at large n are integer points on a curve |
 | `CubeRoot.lean` | the cube-root law for picking the k-th best item, with explicit constants |
 | `Odds.lean` | Bruss's odds theorem |
 | `OddsBound.lean` | Bruss's 1/e bound and the sharp finite bound of Allaart and Islas |
