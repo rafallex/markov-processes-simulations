@@ -192,7 +192,8 @@ lemma bestReward_succ_eq {g : ℕ → ℝ} {n : ℕ} (h : g (n + 1) = 0) :
 
 lemma gap_flipped {g : ℕ → ℝ} {n : ℕ} (h : g (n + 1) = 0) :
     gap (flipped g n) (n + 1) 0 = ((n : ℝ) + 1) * (bestReward g n - bestReward g (n + 1)) := by
-  rw [gap_start, val_flipped g (by omega), ← bestReward_succ_eq h, bestReward]
+  rw [gap_start, val_flipped g (by omega), ← bestReward_succ_eq h]
+  rfl
 
 /-- **One more item never helps** if the worst of `n + 1` items is worth nothing. -/
 theorem bestReward_succ_le {g : ℕ → ℝ} {n : ℕ} (h : g (n + 1) = 0) :
@@ -296,7 +297,9 @@ so far, and some rule reaches it. -/
 theorem bestProbIn_isGreatest (T : Finset ℕ) (n : ℕ) :
     IsGreatest {x | ∃ S : Rule, Adapted S ∧ x = prob n (fun σ ↦ PicksInFrom T S 0 σ)}
       (bestProbIn T n) := by
-  simpa only [E_reward_inSet] using bestReward_isGreatest (inSet T) n
+  have h := bestReward_isGreatest (inSet T) n
+  simp only [E_reward_inSet] at h
+  exact h
 
 /-- For a single rank this is `bestProb`. -/
 theorem bestProbIn_singleton {k : ℕ} (hk : 1 ≤ k) (n : ℕ) : bestProbIn {k} n = bestProb k n := by
