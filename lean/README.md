@@ -203,6 +203,19 @@ For every 1 ≤ k ≤ n, this file says exactly when the two inequalities are st
 
 Reversing the decision means that one choice is strictly better if the added item has come, and the other is strictly better if it has not. The proof uses that the terms of the recursion for the value of this knowledge are minima of nonnegative numbers (`term_eq_min`). The criterion needs the values for n items only, but it does not list the ties for k ≥ 4, which is still open.
 
+### Any reward and any set of ranks ([`RewardTies.lean`](SecretaryProblem/RewardTies.lean))
+
+The criterion does not depend on aiming at a single rank. Let stopping at the k-th best item earn any real number g(k), and never stopping earn 0. Picking one of the s best items (the problem of Gusein-Zade), or an item from any set T of ranks, is the case where g is 1 on these ranks and 0 elsewhere. Assume that the worst of n + 1 items is worth nothing: g(n + 1) = 0.
+
+| Result | Lean theorem |
+| --- | --- |
+| One more item never raises the best expected reward | `bestReward_succ_le` |
+| **It lowers it strictly** if and only if, at some item, knowing whether an added worst item has already come would reverse the decision | `bestReward_succ_lt_iff` |
+| The same for the best chance of picking an item from a set of ranks | `bestProbIn_succ_le`, `bestProbIn_succ_lt_iff` |
+| These values are the best over all rules that see the relative ranks | `bestReward_isGreatest`, `bestProbIn_isGreatest` |
+
+The proof is the one for a single rank, plus one new step: whatever the reward is, there is always a relative rank at which going on is right (`exists_pay_le`).
+
 ### The fourth best item ([`FourthBest.lean`](SecretaryProblem/FourthBest.lean))
 
 For k = 4 the criterion turns ties into integer points on a cubic curve.
@@ -424,6 +437,7 @@ This file proves the theory behind [`notebooks/stationary_distributions.ipynb`](
 | `ExactRank.lean` | picking the k-th best item: when the chance strictly drops with n and k |
 | `Ties.lean` | all ties between n and n + 1 items for the three best ranks |
 | `TieCriterion.lean` | when exactly the chance strictly drops: a criterion for every k and n |
+| `RewardTies.lean` | the same criterion for any reward and any set of ranks |
 | `FourthBest.lean` | the fourth best item: ties are integer points on a cubic curve |
 | `TieCurve.lean` | the k-th best item for k ≥ 5: ties at large n are integer points on a curve |
 | `CubeRoot.lean` | the cube-root law for picking the k-th best item, with explicit constants |
